@@ -268,29 +268,22 @@
                             </div>
                         </div>
 
-                        <!-- Location Cascade: City > Province / Area > Municipality > Barangay, then Damage Feature -->
+                        <!-- Location Cascade: District > City / Municipality > Barangay -->
                         <div class="form-row">
                             <div class="form-group">
-                                <label class="form-label" for="user-city">City (Batangas)</label>
-                                <select id="user-city" aria-label="City" required></select>
+                                <label class="form-label" for="user-district">District (Batangas)</label>
+                                <select id="user-district" aria-label="District" required></select>
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label" for="user-province">Province / Area</label>
-                                <select id="user-province" aria-label="Province or Area" required></select>
+                                <label class="form-label" for="user-municipality">City / Municipality</label>
+                                <select id="user-municipality" aria-label="City or Municipality" required></select>
                             </div>
                         </div>
 
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label class="form-label" for="user-municipality">Municipality</label>
-                                <select id="user-municipality" aria-label="Municipality" required></select>
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label" for="user-barangay">Barangay</label>
-                                <select id="user-barangay" aria-label="Barangay Location" required></select>
-                            </div>
+                        <div class="form-group">
+                            <label class="form-label" for="user-barangay">Barangay</label>
+                            <select id="user-barangay" aria-label="Barangay Location" required></select>
                         </div>
 
                         <div class="form-group">
@@ -414,8 +407,6 @@
                                 <button type="button" role="tab" data-view="topo">Topographic</button>
                                 <button type="button" role="tab" data-view="sat">Satellite</button>
                             </div>
-                            <button type="button" class="zoom-btn" id="user-zoom-in" aria-label="Zoom in">+</button>
-                            <button type="button" class="zoom-btn" id="user-zoom-out" aria-label="Zoom out">-</button>
                         </div>
                     </div>
 
@@ -439,7 +430,6 @@
                     <!-- MapLibre Container -->
                     <div class="map-wrap">
                         <div class="map" id="user-map-canvas"></div>
-                        <div class="map-state" id="user-map-state" hidden></div>
                         <div class="map-legend" id="user-map-legend">
                             <span><i style="background:#D92D20"></i>Severe Damage</span>
                             <span><i style="background:#E07B00"></i>Moderate Damage</span>

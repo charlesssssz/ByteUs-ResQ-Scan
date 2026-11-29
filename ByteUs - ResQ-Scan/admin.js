@@ -99,7 +99,11 @@ function initDashboard() {
     const navLinks = document.querySelectorAll('.nav a');
     navLinks.forEach(link => {
         link.addEventListener('click', (e) => {
-            if (link.getAttribute('href') === '#') e.preventDefault();
+            const href = (link.getAttribute('href') || '').trim();
+            if (href === '' || href === '#') {
+                e.preventDefault();
+                return;
+            }
             navLinks.forEach(item => {
                 item.classList.remove('active');
                 item.removeAttribute('aria-current');
@@ -173,6 +177,96 @@ function initDashboard() {
     mapEngine.on('load', () => mapEngine.resize());
     window.addEventListener('resize', () => mapEngine.resize());
     requestAnimationFrame(() => mapEngine.resize());
+
+    // Dashboard GIS full-screen mode. CSS full-screen keeps the same live map instance.
+    const dashboardGisCard = document.getElementById('dashboard-gis-card');
+    const fullscreenGisLink = document.getElementById('fullscreen-gis');
+    function setDashboardGisFullscreen(enabled) {
+        if (!dashboardGisCard || !fullscreenGisLink) return;
+        dashboardGisCard.classList.toggle('gis-fullscreen', enabled);
+        document.body.classList.toggle('gis-fullscreen-open', enabled);
+        fullscreenGisLink.textContent = enabled ? 'Exit Full Screen GIS' : 'Full Screen GIS View →';
+        fullscreenGisLink.setAttribute('aria-expanded', String(enabled));
+        window.setTimeout(() => mapEngine.resize(), 80);
+        window.setTimeout(() => mapEngine.resize(), 320);
+    }
+    if (fullscreenGisLink && dashboardGisCard) {
+        fullscreenGisLink.addEventListener('click', event => {
+            event.preventDefault();
+            setDashboardGisFullscreen(!dashboardGisCard.classList.contains('gis-fullscreen'));
+        });
+    }
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && dashboardGisCard?.classList.contains('gis-fullscreen')) {
+            setDashboardGisFullscreen(false);
+        }
+    });
+
+    // Dashboard Filters: filter incident cards and their matching GIS markers together.
+    const filterToggle = document.getElementById('filter-btn');
+    const filterPanel = document.getElementById('dashboard-filter-panel');
+    const filterClose = document.getElementById('filter-close');
+    const filterSearch = document.getElementById('incident-filter-search');
+    const filterSeverity = document.getElementById('incident-filter-severity');
+    const filterStatus = document.getElementById('incident-filter-status');
+    const filterReset = document.getElementById('filter-reset');
+    const filterApply = document.getElementById('filter-apply');
+    const filterResultCount = document.getElementById('filter-result-count');
+
+    function setFilterPanel(open) {
+        if (!filterPanel || !filterToggle) return;
+        filterPanel.hidden = !open;
+        filterToggle.setAttribute('aria-expanded', String(open));
+        if (open && filterSearch) filterSearch.focus();
+    }
+    function applyDashboardFilters() {
+        const query = (filterSearch?.value || '').trim().toLowerCase();
+        const severity = filterSeverity?.value || 'all';
+        const status = filterStatus?.value || 'all';
+        let shown = 0;
+
+        incidentStore.forEach(item => {
+            const card = document.querySelector(`.inc[data-incident-id="${item.id}"]`);
+            const searchable = `${item.id} ${item.brgy} ${item.title} ${item.desc} ${item.source}`.toLowerCase();
+            const matches = (!query || searchable.includes(query))
+                && (severity === 'all' || item.severity === severity)
+                && (status === 'all' || (status === 'verified' ? item.verified : !item.verified));
+            if (card) card.hidden = !matches;
+            if (item.marker) matches ? item.marker.addTo() : item.marker.removeFrom();
+            if (matches) shown++;
+        });
+
+        if (filterResultCount) {
+            filterResultCount.textContent = `Showing ${shown} of ${incidentStore.length} incidents`;
+        }
+        const list = document.getElementById('incident-list');
+        if (list) list.classList.toggle('has-active-filters',
+            Boolean(query || severity !== 'all' || status !== 'all'));
+    }
+    if (filterToggle) filterToggle.addEventListener('click', () => {
+        setFilterPanel(filterPanel?.hidden !== false);
+    });
+    if (filterClose) filterClose.addEventListener('click', () => setFilterPanel(false));
+    if (filterApply) filterApply.addEventListener('click', () => {
+        applyDashboardFilters();
+        setFilterPanel(false);
+        showToast('Filters Applied', filterResultCount?.textContent || 'Incident list updated.', 'success');
+    });
+    [filterSearch, filterSeverity, filterStatus].forEach(control => {
+        if (control) control.addEventListener(control === filterSearch ? 'input' : 'change', applyDashboardFilters);
+    });
+    if (filterReset) filterReset.addEventListener('click', () => {
+        if (filterSearch) filterSearch.value = '';
+        if (filterSeverity) filterSeverity.value = 'all';
+        if (filterStatus) filterStatus.value = 'all';
+        applyDashboardFilters();
+        showToast('Filters Reset', 'All incidents are visible again.', 'info');
+    });
+    document.addEventListener('click', event => {
+        if (filterPanel && !filterPanel.hidden
+            && !event.target.closest('#dashboard-filter-panel')
+            && !event.target.closest('#filter-btn')) setFilterPanel(false);
+    });
 
     // Sidebar collapse toggle (does not alter map style, zoom, or layers)
     const sidebarCollapseBtn = document.getElementById('sidebar-collapse-btn');
@@ -286,7 +380,8 @@ function initDashboard() {
         'Brgy. Malitam': [13.7450, 121.0500],
         'Brgy. Alangilan': [13.7650, 121.0700],
         'Brgy. Sta. Clara': [13.7510, 121.0480],
-        'Brgy. Kumintang': [13.7550, 121.0300],
+        'Brgy. Kumintang': [13.7736, 121.0662],
+        'Brgy. Kumintang Ilaya': [13.7736, 121.0662],
         'Brgy. Libjo': [13.7380, 121.0650],
         'Brgy. Balagtas': [13.7820, 121.0760],
         'Brgy. Bolbok': [13.7710, 121.0600],
@@ -327,14 +422,14 @@ function initDashboard() {
         },
         {
             id: 'inc-3',
-            brgy: 'Brgy. Kumintang',
+            brgy: 'Brgy. Kumintang Ilaya',
             title: 'Water level waist-deep on road',
             desc: 'Flash flood runoff. Low clearance vehicles stranded.',
             severity: 'mod',
             source: 'Resident Upload',
             score: '67%',
             time: '24m ago',
-            coords: [13.7550, 121.0300],
+            coords: [13.7736, 121.0662],
             verified: false,
             verifiedSeverity: null,
             reclassified: false

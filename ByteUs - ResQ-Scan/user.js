@@ -16,9 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
             document.documentElement.removeAttribute('data-theme');
         }
         localStorage.setItem('resq_theme', theme);
-        if (window.__userMapReady && typeof updateMapTileLayer === 'function') {
-            updateMapTileLayer();
-        }
+        // Theme changes only update page colors. Do not reload the basemap;
+        // MapLibre styles are independent of the portal's light/dark theme.
     }
 
     if (savedTheme === 'dark') {
@@ -356,15 +355,10 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    function showMapState(kind) {
-        if (!mapState) return;
-        if (!kind) { mapState.hidden = true; return; }
-        mapState.hidden = false;
-        mapState.innerHTML = kind === 'loading'
-            ? '<div><div class="map-spinner"></div><b>Loading map data…</b>Batangas City Spatial Grid</div>'
-            : '<div><b>Map tiles could not be loaded</b><p style="font-size:12px;color:var(--muted);margin:4px 0 8px;">Network or ad-blocker may be restricting tile domains.</p><button type="button" id="map-retry">Retry Loading Tiles</button></div>';
-        const retry = document.getElementById('map-retry');
-        if (retry) retry.addEventListener('click', updateMapTileLayer);
+    // Keep the map canvas visible at all times. Basemap tiles load in the
+    // background; never cover the map with a loading screen or spinner.
+    function showMapState() {
+        if (mapState) mapState.hidden = true;
     }
 
     function safeMapPopup(html) {
@@ -528,7 +522,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateMapTileLayer() {
         if (!mapEngine) return;
-        showMapState('loading');
+        showMapState();
         mapEngine.setStyle(buildBaseStyle(currentViewType));
         mapEngine.once('style.load', () => {
             addUserOverlayLayers();
@@ -547,7 +541,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 attributionControl: true,
                 cooperativeGestures: false
             });
-            mapEngine.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
             mapEngine.on('load', () => {
                 addUserOverlayLayers();
                 showMapState(null);
@@ -562,7 +555,7 @@ document.addEventListener('DOMContentLoaded', () => {
             [80, 300, 700].forEach(ms => setTimeout(() => mapEngine && mapEngine.resize(), ms));
         } catch (err) {
             console.error('Error initializing user map:', err);
-            showMapState('error');
+            showMapState();
         }
     }
 
@@ -609,11 +602,6 @@ document.addEventListener('DOMContentLoaded', () => {
             updateMapTileLayer();
         });
     });
-
-    const zoomInBtn = document.getElementById('user-zoom-in');
-    const zoomOutBtn = document.getElementById('user-zoom-out');
-    if (zoomInBtn) zoomInBtn.addEventListener('click', () => mapEngine && mapEngine.zoomIn({ duration: 180 }));
-    if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => mapEngine && mapEngine.zoomOut({ duration: 180 }));
 
     const mapCard = document.getElementById('map-card');
     const fsLink = document.getElementById('user-fullscreen-gis');
@@ -866,14 +854,13 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
 
             const role = form.querySelector('input[name="user-role"]:checked').value;
-            const city = document.getElementById('user-city').value;
-            const province = document.getElementById('user-province').value;
+            const district = document.getElementById('user-district').value;
             const municipality = document.getElementById('user-municipality').value;
             const barangay = document.getElementById('user-barangay').value;
             const category = document.getElementById('user-category').value;
 
-            if (!city || !province || !municipality || !barangay) {
-                showToast('Location Incomplete', 'Please select a city, province / area, municipality, and barangay.', 'warning');
+            if (!district || !municipality || !barangay) {
+                showToast('Location Incomplete', 'Please select a district, city / municipality, and barangay.', 'warning');
                 return;
             }
             const desc = document.getElementById('user-desc').value.trim();
@@ -887,8 +874,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const fd = new FormData();
                 fd.append('role', role);
-                fd.append('city', city);
-                fd.append('province', province);
+                fd.append('district', district);
                 fd.append('municipality', municipality);
                 fd.append('barangay', barangay);
                 fd.append('category', category);
@@ -914,6 +900,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 savedReport = normalizeReport({
                     id: 'rep-' + Date.now(),
                     role,
+                    district,
+                    municipality,
                     barangay,
                     category,
                     description: desc,
@@ -1240,56 +1228,65 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.addEventListener('click', () => document.querySelectorAll('.dd.open').forEach(x => x.classList.remove('open')));
+
     // =========================================================================
-    // 9. CASCADING LOCATION DROPDOWNS (City > Province / Area > Barangay)
+    // 9. CASCADING LOCATION DROPDOWNS (District > City / Municipality > Barangay)
     // =========================================================================
     const poblacionBarangays = Array.from({ length: 24 }, (_, i) => `Barangay ${i + 1} (Poblacion)`);
 
-    // Source: "barangay maps" list (Batangas City). Other cities have no data yet.
-    const LOCATION_DATA = {
-        'Batangas City': {
-            'Poblacion (City Proper / Downtown)': poblacionBarangays,
-            'Pier Area (West of Poblacion)': [
-                'Cuta', 'Malitam', 'Santa Clara', 'Wawa'
-            ],
-            'Isla Verde (Island Barangays)': [
-                'Liponpon', 'San Agapito', 'San Agustin Kanluran',
-                'San Agustin Silangan', 'San Andres', 'San Antonio'
-            ],
-            'Mainland Barangays': [
-                'Alangilan', 'Balagtas', 'Balete', 'Banaba Center', 'Banaba Ibaba',
-                'Banaba Kanluran', 'Banaba Silangan', 'Bilogo', 'Bolbok', 'Bukal',
-                'Calicanto', 'Catandala', 'Concepcion', 'Conde Itaas', 'Conde Labak',
-                'Dalig', 'Dela Paz', 'Dela Paz Pulot Aplaya', 'Dela Paz Pulot Itaas',
-                'Domoclay', 'Dumantay', 'Gulod Itaas', 'Gulod Labak', 'Haligue Kanluran',
-                'Haligue Silangan', 'Ilihan', 'Kumba', 'Kumintang Ibaba', 'Kumintang Ilaya',
-                'Libjo', 'Maapas', 'Mabacong (Matoco)', 'Mahabang Dahilig', 'Mahabang Parang',
-                'Mahacot Kanluran', 'Mahacot Silangan', 'Malalim', 'Malibayo', 'Maruclap',
-                'Pagkilatan', 'Paharang Kanluran', 'Paharang Silangan', 'Pallocan Kanluran',
-                'Pallocan Silangan', 'Pinamucan', 'Pinamucan Ibaba', 'Pinamucan Silangan',
-                'Sampaga', 'San Isidro', 'San Jose Sico', 'San Miguel', 'San Pedro',
-                'Santa Rita Aplaya', 'Santa Rita Karsada', 'Santo Domingo', 'Santo Niño',
-                'Simlong', 'Sirang Lupa', 'Sorosoro Ibaba', 'Sorosoro Ilaya', 'Sorosoro Karsada',
-                'Tabangao Ambulong', 'Tabangao Aplaya (Tabangao Proper)', 'Tabangao Dao',
-                'Talahib Pandayan', 'Talahib Payapa', 'Talumpok Kanluran', 'Talumpok Silangan',
-                'Tinga Itaas', 'Tinga Labak', 'Tulo'
-            ]
-        },
-        'Calaca City': {},
-        'Lipa City': {},
-        'Santo Tomas City': {},
-        'Tanauan City': {}
-    };
-    const DEFAULT_CITY = 'Batangas City';
+    const BATANGAS_CITY_BARANGAYS = [
+        ...poblacionBarangays,
+        'Cuta', 'Malitam', 'Santa Clara', 'Wawa',
+        'Liponpon', 'San Agapito', 'San Agustin Kanluran',
+        'San Agustin Silangan', 'San Andres', 'San Antonio',
+        'Alangilan', 'Balagtas', 'Balete', 'Banaba Center', 'Banaba Ibaba',
+        'Banaba Kanluran', 'Banaba Silangan', 'Bilogo', 'Bolbok', 'Bukal',
+        'Calicanto', 'Catandala', 'Concepcion', 'Conde Itaas', 'Conde Labak',
+        'Dalig', 'Dela Paz', 'Dela Paz Pulot Aplaya', 'Dela Paz Pulot Itaas',
+        'Domoclay', 'Dumantay', 'Gulod Itaas', 'Gulod Labak', 'Haligue Kanluran',
+        'Haligue Silangan', 'Ilihan', 'Kumba', 'Kumintang Ibaba', 'Kumintang Ilaya',
+        'Libjo', 'Maapas', 'Mabacong (Matoco)', 'Mahabang Dahilig', 'Mahabang Parang',
+        'Mahacot Kanluran', 'Mahacot Silangan', 'Malalim', 'Malibayo', 'Maruclap',
+        'Pagkilatan', 'Paharang Kanluran', 'Paharang Silangan', 'Pallocan Kanluran',
+        'Pallocan Silangan', 'Pinamucan', 'Pinamucan Ibaba', 'Pinamucan Silangan',
+        'Sampaga', 'San Isidro', 'San Jose Sico', 'San Miguel', 'San Pedro',
+        'Santa Rita Aplaya', 'Santa Rita Karsada', 'Santo Domingo', 'Santo Niño',
+        'Simlong', 'Sirang Lupa', 'Sorosoro Ibaba', 'Sorosoro Ilaya', 'Sorosoro Karsada',
+        'Tabangao Ambulong', 'Tabangao Aplaya (Tabangao Proper)', 'Tabangao Dao',
+        'Talahib Pandayan', 'Talahib Payapa', 'Talumpok Kanluran', 'Talumpok Silangan',
+        'Tinga Itaas', 'Tinga Labak', 'Tulo'
+    ];
 
-    // Province option + the other cities / municipalities of Batangas province and their barangays
-    // (Batangas City is taken from LOCATION_DATA above). Source: PSGC-based list, 1,078 barangays province-wide.
-    const BATANGAS_PROVINCE = 'Batangas';
+    const DISTRICT_PLACES = {
+        '1st District': [
+            'Balayan', 'Calaca City', 'Calatagan', 'Lemery',
+            'Lian', 'Nasugbu', 'Taal', 'Tuy'
+        ],
+        '2nd District': [
+            'Bauan', 'Lobo', 'Mabini', 'San Luis', 'San Pascual', 'Tingloy'
+        ],
+        '3rd District': [
+            'Agoncillo', 'Alitagtag', 'Balete', 'Cuenca', 'Laurel', 'Malvar',
+            'Mataasnakahoy', 'San Nicolas', 'Santa Teresita', 'Santo Tomas City',
+            'Talisay', 'Tanauan City'
+        ],
+        '4th District': [
+            'Ibaan', 'Padre Garcia', 'Rosario', 'San Jose', 'San Juan', 'Taysan'
+        ],
+        '5th District': [
+            'Batangas City'
+        ],
+        '6th District': [
+            'Lipa City'
+        ]
+    };
+
     const BATANGAS_PLACES = {
         "Agoncillo": ["Adia", "Bagong Sikat", "Balangon", "Bangin", "Banyaga", "Barigon", "Bilibinwang", "Coral na Munti", "Guitna", "Mabini", "Pamiga", "Panhulan", "Pansipit", "Poblacion", "Pook", "San Jacinto", "San Teodoro", "Santa Cruz", "Santo Tomas", "Subic Ibaba", "Subic Ilaya"],
         "Alitagtag": ["Balagbag", "Concepcion", "Concordia", "Dalipit East", "Dalipit West", "Dominador East", "Dominador West", "Munlawin Norte", "Munlawin Sur", "Muzon Primero", "Muzon Segundo", "Pinagkurusan", "Ping-As", "Poblacion East", "Poblacion West", "San Jose", "San Juan", "Santa Cruz", "Tadlac"],
         "Balayan": ["Baclaran", "Barangay 1 (Poblacion)", "Barangay 2 (Poblacion)", "Barangay 3 (Poblacion)", "Barangay 4 (Poblacion)", "Barangay 5 (Poblacion)", "Barangay 6 (Poblacion)", "Barangay 7 (Poblacion)", "Barangay 8 (Poblacion)", "Barangay 9 (Poblacion)", "Barangay 10 (Poblacion)", "Barangay 11 (Poblacion)", "Barangay 12 (Poblacion)", "Calan", "Caloocan", "Calzada", "Canda", "Carenahan", "Caybunga", "Cayponce", "Dalig", "Dao", "Dilao", "Duhatan", "Durungao", "Gimalas", "Gumamela", "Lagnas", "Lanatan", "Langgangan", "Lucban Pook", "Lucban Putol", "Magabe", "Malalay", "Munting Tubig", "Navotas", "Palikpikan", "Patugo", "Pooc", "Sambat", "Sampaga", "San Juan", "San Piro", "Santol", "Sukol", "Tactac", "Taludtud", "Tanggoy"],
         "Balete": ["Alangilan", "Calawit", "Looc", "Magapi", "Makina", "Malabanan", "Paligawan", "Palsara", "Poblacion", "Sala", "Sampalocan", "San Sebastian", "Solis"],
+        "Batangas City": BATANGAS_CITY_BARANGAYS,
         "Bauan": ["Alagao", "Aplaya", "As-Is", "Bagong Silang", "Baguilawa", "Balayong", "Barangay I (Poblacion)", "Barangay II (Poblacion)", "Barangay III (Poblacion)", "Barangay IV (Poblacion)", "Bolo", "Colvo", "Cupang", "Durungao", "Gulibay", "Inicbulan", "Locloc", "Magalang-Galang", "Malindig", "Manalupong", "Manghinao Proper", "Manghinao Uno", "New Danglayan", "Orense", "Pitugo", "Rizal", "Sampaguita", "San Agustin", "San Andres Proper", "San Andres Uno", "San Diego", "San Miguel", "San Pablo", "San Pedro", "San Roque", "San Teodoro", "San Vicente", "Santa Maria", "Santo Domingo", "Sinala"],
         "Calaca City": ["Baclas", "Bagong Tubig", "Balimbing", "Bambang", "Barangay 1 (Poblacion)", "Barangay 2 (Poblacion)", "Barangay 3 (Poblacion)", "Barangay 4 (Poblacion)", "Barangay 5 (Poblacion)", "Barangay 6 (Poblacion)", "Bisaya", "Cahil", "Calantas", "Caluangan", "Camastilisan", "Coral ni Bacal", "Coral ni Lopez (Sugod)", "Dacanlao", "Dila", "Loma", "Lumbang Calzada", "Lumbang na Bata", "Lumbang na Matanda", "Madalunot", "Makina", "Matipok", "Munting Coral", "Niyugan", "Pantay", "Puting Bato East", "Puting Bato West", "Puting Kahoy", "Quisumbing", "Salong", "San Rafael", "Sinisian", "Taklang Anak", "Talisay", "Tamayo", "Timbain"],
         "Calatagan": ["Bagong Silang", "Baha", "Balibago", "Balitoc", "Barangay 1 (Poblacion)", "Barangay 2 (Poblacion)", "Barangay 3 (Poblacion)", "Barangay 4 (Poblacion)", "Biga", "Bucal", "Carlosa", "Carretunan", "Encarnacion", "Gulod", "Hukay", "Lucsuhin", "Luya", "Paraiso", "Quilitisan", "Real", "Sambungan", "Santa Ana", "Talibayog", "Talisay", "Tanagan"],
@@ -1321,8 +1318,8 @@ document.addEventListener('DOMContentLoaded', () => {
         "Tuy": ["Acle", "Bayudbud", "Bolboc", "Burgos (Poblacion)", "Dalima", "Dao", "Guinhawa", "Lumbangan", "Luna (Poblacion)", "Luntal", "Magahis", "Malibu", "Mataywanac", "Palincaro", "Putol", "Rillo (Poblacion)", "Rizal (Poblacion)", "Sabang", "San Jose", "Talon", "Toong", "Tuyon-Tuyon"]
     };
 
-    const citySel = document.getElementById('user-city');
-    const provSel = document.getElementById('user-province');
+    const DEFAULT_DISTRICT = '5th District';
+    const distSel = document.getElementById('user-district');
     const munSel = document.getElementById('user-municipality');
     const brgySel = document.getElementById('user-barangay');
 
@@ -1345,32 +1342,13 @@ document.addEventListener('DOMContentLoaded', () => {
         sel.dispatchEvent(new Event('dd:refresh'));
     }
 
-    function populateProvinces() {
-        const areas = Object.keys(LOCATION_DATA[citySel.value] || {});
-        areas.push(BATANGAS_PROVINCE);   // province option, always available
-        fillSelect(
-            provSel,
-            areas.map(a => ({ value: a, label: a })),
-            'Select province / area',
-            'No area data yet for this city'
-        );
-        populateMunicipalities();
-    }
-
-    // Municipality dropdown: all 34 cities/municipalities when "Batangas" (province) is chosen;
-    // for one of the city's area groups it is simply that city.
     function populateMunicipalities() {
-        let towns = [];
-        if (provSel.value === BATANGAS_PROVINCE) {
-            towns = ['Batangas City'].concat(Object.keys(BATANGAS_PLACES)).sort((a, b) => a.localeCompare(b));
-        } else if (provSel.value && citySel.value) {
-            towns = [citySel.value];
-        }
+        const towns = DISTRICT_PLACES[distSel.value] || [];
         fillSelect(
             munSel,
             towns.map(t => ({ value: t, label: t })),
-            'Select municipality',
-            'Select a province / area first'
+            'Select city / municipality',
+            'Select a district first'
         );
         if (towns.length === 1) {
             munSel.value = towns[0];
@@ -1381,42 +1359,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function populateBarangays() {
         const town = munSel.value;
-        let list = [];
-        if (provSel.value === BATANGAS_PROVINCE) {
-            // Barangays within the chosen municipality / city of Batangas province
-            list = town === 'Batangas City'
-                ? Object.values(LOCATION_DATA['Batangas City']).flat()
-                : (BATANGAS_PLACES[town] || []);
-        } else {
-            // Barangays of the chosen area group (e.g. Pier Area)
-            list = ((LOCATION_DATA[citySel.value] || {})[provSel.value]) || [];
-        }
-        // Batangas City keeps the plain "Brgy. X" key (map coordinates); other towns add the town name
+        const list = BATANGAS_PLACES[town] || [];
         const suffix = town && town !== 'Batangas City' ? ', ' + town : '';
         fillSelect(
             brgySel,
             list.map(n => ({ value: 'Brgy. ' + n.replace(/^Barangay /, '') + suffix, label: n })),
             'Select barangay',
-            town ? 'No barangays listed' : 'Select a municipality first'
+            town ? 'No barangays listed' : 'Select a city / municipality first'
         );
     }
 
     function initLocationDropdowns() {
-        if (!citySel || !provSel || !munSel || !brgySel) return;
+        if (!distSel || !munSel || !brgySel) return;
         fillSelect(
-            citySel,
-            Object.keys(LOCATION_DATA).map(c => ({ value: c, label: c })),
-            'Select city',
-            'No cities available'
+            distSel,
+            Object.keys(DISTRICT_PLACES).map(d => ({ value: d, label: d })),
+            'Select district',
+            'No districts available'
         );
-        citySel.value = DEFAULT_CITY;
-        citySel.dispatchEvent(new Event('dd:refresh'));
-        populateProvinces();
+        distSel.value = DEFAULT_DISTRICT;
+        distSel.dispatchEvent(new Event('dd:refresh'));
+        populateMunicipalities();
     }
 
-    if (citySel && provSel && munSel && brgySel) {
-        citySel.addEventListener('change', populateProvinces);
-        provSel.addEventListener('change', populateMunicipalities);
+    if (distSel && munSel && brgySel) {
+        distSel.addEventListener('change', populateMunicipalities);
         munSel.addEventListener('change', populateBarangays);
         if (form) form.addEventListener('reset', () => setTimeout(initLocationDropdowns, 0));
         initLocationDropdowns();

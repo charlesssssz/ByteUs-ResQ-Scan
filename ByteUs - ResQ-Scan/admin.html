@@ -123,7 +123,7 @@
             <a href="flagged.html"><svg class="i">
                     <use href="#img" />
                 </svg>Flagged Photos<span class="end"><span class="pill r" id="nav-queue-count">23</span></span></a>
-            <a href="flagged.html"><svg class="i">
+            <a href="verified.html"><svg class="i">
                     <use href="#check" />
                 </svg>Verified Reports<span class="end"><span class="pill g">94%</span></span></a>
         </nav>
@@ -178,12 +178,6 @@
                     </svg>
                 </button>
 
-                <button class="btn-icon-command bell-btn" id="bell-btn" aria-label="Notifications">
-                    <svg class="i">
-                        <use href="#bell" />
-                    </svg>
-                    <span class="badge-dot"></span>
-                </button>
 
                 <div class="header-vsep"></div>
 
@@ -271,7 +265,7 @@
 
                 <!-- Left column -->
                 <div class="col">
-                    <div class="card" style="overflow:hidden">
+                    <div class="card dashboard-gis-card" id="dashboard-gis-card" style="overflow:hidden">
                         <div class="maphead">
                             <div>
                                 <h2>Spatial Map</h2>
@@ -322,7 +316,36 @@
                             <h2>AI-flagged photos</h2><span class="qcount" id="badge-queue-count">23 queue</span>
                             <p>Prioritized by <em>urgency</em> score</p>
                         </div>
-                        <button class="fbtn" id="filter-btn">Filters</button>
+                        <button class="fbtn" id="filter-btn" type="button" aria-expanded="false" aria-controls="dashboard-filter-panel">Filters</button>
+                        <div class="dashboard-filter-panel" id="dashboard-filter-panel" hidden>
+                            <div class="dashboard-filter-head">
+                                <strong>Filter incidents</strong>
+                                <button type="button" class="dashboard-filter-close" id="filter-close" aria-label="Close filters">×</button>
+                            </div>
+                            <label>Search incidents
+                                <input type="search" id="incident-filter-search" placeholder="Barangay or incident...">
+                            </label>
+                            <label>Severity
+                                <select id="incident-filter-severity">
+                                    <option value="all">All severities</option>
+                                    <option value="sev">Severe</option>
+                                    <option value="mod">Moderate</option>
+                                    <option value="min">Minor</option>
+                                </select>
+                            </label>
+                            <label>Review status
+                                <select id="incident-filter-status">
+                                    <option value="all">All statuses</option>
+                                    <option value="pending">Awaiting review</option>
+                                    <option value="verified">Verified</option>
+                                </select>
+                            </label>
+                            <div class="dashboard-filter-actions">
+                                <button type="button" id="filter-reset">Reset</button>
+                                <button type="button" id="filter-apply">Apply filters</button>
+                            </div>
+                            <p id="filter-result-count" aria-live="polite"></p>
+                        </div>
                     </div>
 <div class="list" id="incident-list">
                         <article class="inc sev" data-severity="sev" data-incident-id="inc-1"
@@ -420,7 +443,7 @@
 
                     <div class="qfoot">
                         <span id="showing-text">Showing 4 of 23 photos</span>
-                        <a href="#" id="view-queue-link">View Full Review Queue →</a>
+                        <a href="flagged.html" id="view-queue-link">View Full Review Queue →</a>
                     </div>
                 </aside>
             </section>
