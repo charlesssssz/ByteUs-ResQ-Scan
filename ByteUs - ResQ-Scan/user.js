@@ -157,10 +157,16 @@ document.addEventListener('DOMContentLoaded', () => {
     function normalizeReport(row) {
         const reportBarangay = row.barangay || row.brgy;
         const barangayCenter = barangayCoordinates[reportBarangay];
-        // Use the mapped barangay center when the report is tagged to a known barangay.
-        // This prevents stale/incorrect saved coordinates from placing its pin offshore.
-        const lat = barangayCenter ? barangayCenter[0] : (Number(row.lat) || [13.7565, 121.0583][0]);
-        const lng = barangayCenter ? barangayCenter[1] : (Number(row.lng) || [13.7565, 121.0583][1]);
+        // Accept coordinate formats used by the API and older saved reports.
+        const rawCoords = Array.isArray(row.coords) ? row.coords
+            : (Array.isArray(row.coordinates) ? row.coordinates : null);
+        const rawLat = row.lat ?? row.latitude ?? (rawCoords ? rawCoords[0] : null);
+        const rawLng = row.lng ?? row.longitude ?? (rawCoords ? rawCoords[1] : null);
+        const parsedLat = Number(rawLat);
+        const parsedLng = Number(rawLng);
+        // Prefer corrected barangay centers so stale coordinates cannot put pins offshore.
+        const lat = barangayCenter ? barangayCenter[0] : (Number.isFinite(parsedLat) && parsedLat !== 0 ? parsedLat : 13.7565);
+        const lng = barangayCenter ? barangayCenter[1] : (Number.isFinite(parsedLng) && parsedLng !== 0 ? parsedLng : 121.0583);
         const confNum = typeof row.ai_confidence === 'number'
             ? `${Math.round(row.ai_confidence)}%`
             : (row.score || '82%');
@@ -459,48 +465,65 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function addUserOverlayLayers() {
-        if (!mapEngine || mapEngine.getSource('user-flood-zone')) return;
+        if (!mapEngine || !mapEngine.isStyleLoaded()) return;
 
-        mapEngine.addSource('user-flood-zone', {
-            type: 'geojson',
-            data: {
-                type: 'Feature',
-                properties: {},
-                geometry: {
-                    type: 'Polygon',
-                    coordinates: [[
-                        [121.0450, 13.7420], [121.0580, 13.7480],
-                        [121.0620, 13.7580], [121.0540, 13.7640],
-                        [121.0400, 13.7530], [121.0450, 13.7420]
-                    ]]
+        // Flood inundation risk area (illustrative community overlay).
+        if (!mapEngine.getSource('user-flood-zone')) {
+            mapEngine.addSource('user-flood-zone', {
+                type: 'geojson',
+                data: {
+                    type: 'Feature',
+                    properties: { name: 'Flood Inundation Basin' },
+                    geometry: {
+                        type: 'Polygon',
+                        coordinates: [[
+                            [121.0450, 13.7420], [121.0580, 13.7480],
+                            [121.0620, 13.7580], [121.0540, 13.7640],
+                            [121.0400, 13.7530], [121.0450, 13.7420]
+                        ]]
+                    }
                 }
-            }
-        });
-        mapEngine.addLayer({
-            id: 'user-flood-fill', type: 'fill', source: 'user-flood-zone',
-            paint: { 'fill-color': '#3B82F6', 'fill-opacity': 0.25 }
-        });
-        mapEngine.addLayer({
-            id: 'user-flood-outline', type: 'line', source: 'user-flood-zone',
-            paint: { 'line-color': '#2563EB', 'line-width': 2, 'line-dasharray': [2, 2] }
-        });
+            });
+        }
+        if (!mapEngine.getLayer('user-flood-fill')) {
+            mapEngine.addLayer({
+                id: 'user-flood-fill', type: 'fill', source: 'user-flood-zone',
+                paint: { 'fill-color': '#3B82F6', 'fill-opacity': 0.25 }
+            });
+        }
+        if (!mapEngine.getLayer('user-flood-outline')) {
+            mapEngine.addLayer({
+                id: 'user-flood-outline', type: 'line', source: 'user-flood-zone',
+                paint: { 'line-color': '#2563EB', 'line-width': 2, 'line-dasharray': [2, 2] }
+            });
+        }
 
-        mapEngine.addSource('user-evac-route', {
-            type: 'geojson',
-            data: {
-                type: 'Feature',
-                properties: {},
-                geometry: {
-                    type: 'LineString',
-                    coordinates: [[121.0500, 13.7450], [121.0550, 13.7500], [121.0620, 13.7540]]
+        // Evacuation route lines to the three shelters listed in the portal.
+        if (!mapEngine.getSource('user-evac-route')) {
+            mapEngine.addSource('user-evac-route', {
+                type: 'geojson',
+                data: {
+                    type: 'Feature',
+                    properties: { name: 'Evacuation Routes' },
+                    geometry: {
+                        type: 'MultiLineString',
+                        coordinates: [
+                            [[121.0500, 13.7450], [121.0550, 13.7500], [121.0620, 13.7540]],
+                            [[121.0500, 13.7450], [121.0520, 13.7550], [121.0520, 13.7680]],
+                            [[121.0500, 13.7450], [121.0600, 13.7550], [121.0700, 13.7650]]
+                        ]
+                    }
                 }
-            }
-        });
-        mapEngine.addLayer({
-            id: 'user-evac-route-line', type: 'line', source: 'user-evac-route',
-            paint: { 'line-color': '#10B981', 'line-width': 3, 'line-dasharray': [2, 2], 'line-opacity': 0.85 }
-        });
+            });
+        }
+        if (!mapEngine.getLayer('user-evac-route-line')) {
+            mapEngine.addLayer({
+                id: 'user-evac-route-line', type: 'line', source: 'user-evac-route',
+                paint: { 'line-color': '#10B981', 'line-width': 3, 'line-dasharray': [2, 2], 'line-opacity': 0.9 }
+            });
+        }
 
+        // Rebuild the shelter markers after every basemap style change.
         shelterMarkers.forEach(marker => marker.removeFrom());
         shelterMarkers.length = 0;
         const shelterHtml = '<div style="background:#059669;width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;">E</div>';
@@ -508,18 +531,25 @@ document.addEventListener('DOMContentLoaded', () => {
             '<b>Batangas City Sports Coliseum</b><br>Status: OPEN (2,125 / 2,500 capacity)'));
         shelterMarkers.push(createMapMarker([13.7680, 121.0520], shelterHtml,
             '<b>BatStateU Pablo Borbon Gymnasium</b><br>Status: OPEN (720 / 1,800 capacity)'));
+        shelterMarkers.push(createMapMarker([13.7650, 121.0700], shelterHtml,
+            '<b>Alangilan Central Evacuation Facility</b><br>Status: OPEN (280 / 600 capacity)'));
 
         applyOverlayVisibility();
     }
 
     function applyOverlayVisibility() {
         if (!mapEngine || !mapEngine.isStyleLoaded()) return;
-        ['user-flood-fill', 'user-flood-outline'].forEach(id => {
-            if (mapEngine.getLayer(id)) mapEngine.setLayoutProperty(id, 'visibility', overlayVisibility.flood ? 'visible' : 'none');
-        });
-        ['user-evac-route-line'].forEach(id => {
-            if (mapEngine.getLayer(id)) mapEngine.setLayoutProperty(id, 'visibility', overlayVisibility.evac ? 'visible' : 'none');
-        });
+
+        const setLayerVisibility = (ids, visible) => {
+            ids.forEach(id => {
+                if (mapEngine.getLayer(id)) {
+                    mapEngine.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+                }
+            });
+        };
+        setLayerVisibility(['user-flood-fill', 'user-flood-outline'], overlayVisibility.flood);
+        setLayerVisibility(['user-evac-route-line'], overlayVisibility.evac);
+
         shelterMarkers.forEach(marker => overlayVisibility.evac ? marker.addTo() : marker.removeFrom());
         if (overlayVisibility.incidents) reportMarkerGroup.addTo();
         else reportMarkerGroup.removeFrom();
@@ -531,6 +561,8 @@ document.addEventListener('DOMContentLoaded', () => {
         mapEngine.setStyle(buildBaseStyle(currentViewType));
         mapEngine.once('style.load', () => {
             addUserOverlayLayers();
+            // Preserve geotag markers after switching map styles.
+            syncReportMarkers();
             showMapState(null);
             applyOverlayVisibility();
         });
@@ -548,6 +580,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             mapEngine.on('load', () => {
                 addUserOverlayLayers();
+                // Reports can load before MapLibre is ready; restore geotag pins now.
+                syncReportMarkers();
                 showMapState(null);
                 mapEngine.resize();
                 window.__userMapReady = true;
