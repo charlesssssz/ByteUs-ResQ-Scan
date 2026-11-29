@@ -106,6 +106,8 @@ document.addEventListener('DOMContentLoaded', () => {
         'Brgy. Alangilan': [13.7650, 121.0700],
         'Brgy. Sta. Clara': [13.7510, 121.0480],
         'Brgy. Kumintang': [13.7550, 121.0300],
+        // Barangay-center coordinates for Kumintang Ilaya (inland, not offshore)
+        'Brgy. Kumintang Ilaya': [13.7736, 121.0662],
         'Brgy. Libjo': [13.7380, 121.0650],
         'Brgy. Balagtas': [13.7820, 121.0760],
         'Brgy. Bolbok': [13.7710, 121.0600],
@@ -113,9 +115,8 @@ document.addEventListener('DOMContentLoaded', () => {
         'Brgy. Gulod Labac': [13.7410, 121.0720],
         'Brgy. Wawa': [13.7360, 121.0510]
     };
-    // Spelling aliases used by the barangay dropdown (same coordinates as above)
+    // Spelling aliases used by the barangay dropdown
     barangayCoordinates['Brgy. Santa Clara'] = barangayCoordinates['Brgy. Sta. Clara'];
-    barangayCoordinates['Brgy. Kumintang Ilaya'] = barangayCoordinates['Brgy. Kumintang'];
     barangayCoordinates['Brgy. Gulod Labak'] = barangayCoordinates['Brgy. Gulod Labac'];
 
     const fallbackReports = [
@@ -135,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         {
             id: 'rep-2',
-            brgy: 'Brgy. Kumintang',
+            brgy: 'Brgy. Kumintang Ilaya',
             category: 'WATER',
             title: 'Water runoff impassable near bridge approach',
             desc: 'Culvert drainage obstructed; light vehicles cannot pass.',
@@ -145,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
             time: '1h ago',
             score: '67%',
             photoUrl: '',
-            coords: [13.7550, 121.0300]
+            coords: [13.7736, 121.0662]
         }
     ];
 
@@ -154,8 +155,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let userManuallyPickedCategory = false;
 
     function normalizeReport(row) {
-        const lat = Number(row.lat) || (barangayCoordinates[row.barangay || row.brgy] || [13.7565, 121.0583])[0];
-        const lng = Number(row.lng) || (barangayCoordinates[row.barangay || row.brgy] || [13.7565, 121.0583])[1];
+        const reportBarangay = row.barangay || row.brgy;
+        const barangayCenter = barangayCoordinates[reportBarangay];
+        // Use the mapped barangay center when the report is tagged to a known barangay.
+        // This prevents stale/incorrect saved coordinates from placing its pin offshore.
+        const lat = barangayCenter ? barangayCenter[0] : (Number(row.lat) || [13.7565, 121.0583][0]);
+        const lng = barangayCenter ? barangayCenter[1] : (Number(row.lng) || [13.7565, 121.0583][1]);
         const confNum = typeof row.ai_confidence === 'number'
             ? `${Math.round(row.ai_confidence)}%`
             : (row.score || '82%');
