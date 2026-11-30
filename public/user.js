@@ -3,9 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const MAX_FILE_BYTES = 5 * 1024 * 1024;
     const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-    // =========================================================================
     // 1. THEME PERSISTENCE & TOGGLE
-    // =========================================================================
+
     const themeToggleBtn = document.getElementById('theme-toggle');
     const savedTheme = localStorage.getItem('resq_theme') || 'light';
 
@@ -16,9 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.documentElement.removeAttribute('data-theme');
         }
         localStorage.setItem('resq_theme', theme);
-        if (window.__userMapReady && typeof updateMapTileLayer === 'function') {
-            updateMapTileLayer();
-        }
+ 
     }
 
     if (savedTheme === 'dark') {
@@ -32,9 +29,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // =========================================================================
     // 2. TOAST NOTIFICATION UTILITY
-    // =========================================================================
+
     const toastContainer = document.getElementById('toast-container');
 
     function showToast(title, message, type = 'info') {
@@ -75,7 +71,6 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/"/g, '&quot;');
     }
 
-    // Dismiss Advisory Banner
     const btnDismissAdvisory = document.getElementById('btn-dismiss-advisory');
     if (btnDismissAdvisory) {
         btnDismissAdvisory.addEventListener('click', () => {
@@ -84,7 +79,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Quick Card trigger to jump to report section
     const cardTriggerReport = document.getElementById('card-trigger-report');
     if (cardTriggerReport) {
         cardTriggerReport.addEventListener('click', () => {
@@ -99,67 +93,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // =========================================================================
-    // 3. BATANGAS CITY DATA & REPORTS STATE
-    // =========================================================================
-    const barangayCoordinates = {
-        'Brgy. Malitam': [13.7450, 121.0500],
-        'Brgy. Alangilan': [13.7650, 121.0700],
-        'Brgy. Sta. Clara': [13.7510, 121.0480],
-        'Brgy. Kumintang': [13.7550, 121.0300],
-        'Brgy. Libjo': [13.7380, 121.0650],
-        'Brgy. Balagtas': [13.7820, 121.0760],
-        'Brgy. Bolbok': [13.7710, 121.0600],
-        'Brgy. Cuta': [13.7460, 121.0580],
-        'Brgy. Gulod Labac': [13.7410, 121.0720],
-        'Brgy. Wawa': [13.7360, 121.0510]
-    };
-    // Spelling aliases used by the barangay dropdown (same coordinates as above)
-    barangayCoordinates['Brgy. Santa Clara'] = barangayCoordinates['Brgy. Sta. Clara'];
-    barangayCoordinates['Brgy. Kumintang Ilaya'] = barangayCoordinates['Brgy. Kumintang'];
-    barangayCoordinates['Brgy. Gulod Labak'] = barangayCoordinates['Brgy. Gulod Labac'];
-
-    const fallbackReports = [
-        {
-            id: 'rep-1',
-            brgy: 'Brgy. Sta. Clara',
-            category: 'DEBRIS',
-            title: 'Downed primary power lines on bypass route',
-            desc: 'Severed cables across access road near terminal.',
-            severity: 'sev',
-            status: 'Verified by MDRRMO',
-            statusCode: 'verified',
-            time: '25m ago',
-            score: '87%',
-            photoUrl: '',
-            coords: [13.7510, 121.0480]
-        },
-        {
-            id: 'rep-2',
-            brgy: 'Brgy. Kumintang',
-            category: 'WATER',
-            title: 'Water runoff impassable near bridge approach',
-            desc: 'Culvert drainage obstructed; light vehicles cannot pass.',
-            severity: 'mod',
-            status: 'Pending MDRRMO Review',
-            statusCode: 'pending',
-            time: '1h ago',
-            score: '67%',
-            photoUrl: '',
-            coords: [13.7550, 121.0300]
-        }
-    ];
+    // 3. BATANGAS PROVINCE REPORTS STATE
 
     let userReports = [];
+    let reportLoadError = '';
     let latestAiClassification = null;
     let userManuallyPickedCategory = false;
 
     function normalizeReport(row) {
-        const lat = Number(row.lat) || (barangayCoordinates[row.barangay || row.brgy] || [13.7565, 121.0583])[0];
-        const lng = Number(row.lng) || (barangayCoordinates[row.barangay || row.brgy] || [13.7565, 121.0583])[1];
+        // Accept coordinate formats used by the API and older saved reports.
+        const rawCoords = Array.isArray(row.coords) ? row.coords
+            : (Array.isArray(row.coordinates) ? row.coordinates : null);
+        const rawLat = row.lat ?? row.latitude ?? (rawCoords ? rawCoords[0] : null);
+        const rawLng = row.lng ?? row.longitude ?? (rawCoords ? rawCoords[1] : null);
+        const parsedLat = Number(rawLat);
+        const parsedLng = Number(rawLng);
+        const hasCoordinates = rawLat !== null && rawLat !== undefined && rawLat !== ''
+            && rawLng !== null && rawLng !== undefined && rawLng !== ''
+            && Number.isFinite(parsedLat) && Number.isFinite(parsedLng);
         const confNum = typeof row.ai_confidence === 'number'
             ? `${Math.round(row.ai_confidence)}%`
-            : (row.score || '82%');
+            : (row.score || '—');
 
         let photoUrl = row.photo_url || row.photoUrl || '';
         if (photoUrl && photoUrl.startsWith('/uploads')) {
@@ -167,20 +121,28 @@ document.addEventListener('DOMContentLoaded', () => {
             photoUrl = `${serverBase}${photoUrl}`;
         }
 
+        const rawId = String(row.reportId || row.report_id || row.id || '');
+        const rptId = `#RPT-${rawId.replace(/\D/g, '').slice(-4).padStart(4, '0')}`;
+
         return {
             id: row.id,
-            brgy: row.barangay || row.brgy || 'Brgy. Malitam',
-            category: row.category || row.ai_category || 'WATER',
+            reportId: rptId,
+            brgy: row.barangay || row.brgy || 'Barangay not provided',
+            municipality: row.municipality || '',
+            location: row.location || row.description || row.title || 'Location description unavailable',
+            category: row.category || row.ai_category || 'Not specified',
             title: row.description || row.ai_summary || row.title || 'Damage report submitted',
             desc: row.ai_summary || row.desc || `Submitted by ${row.role || 'Community Resident'}.`,
             role: row.role || 'Community Resident',
-            severity: row.severity || row.ai_severity || 'mod',
+            severity: ['sev', 'mod', 'min'].includes(row.severity || row.ai_severity)
+                ? (row.severity || row.ai_severity)
+                : 'unknown',
             status: row.status || 'Pending MDRRMO Review',
             statusCode: row.status_code || row.statusCode || 'pending',
-            time: row.time || (row.created_at ? new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now'),
+            time: row.created_at ? window.ResQTime.formatTime(row.created_at) : (row.time || '—'),
             score: confNum,
             photoUrl: photoUrl,
-            coords: [lat, lng],
+            coords: hasCoordinates ? [parsedLat, parsedLng] : null,
             marker: null
         };
     }
@@ -192,25 +154,35 @@ document.addEventListener('DOMContentLoaded', () => {
         const subEl = document.getElementById('detail-sub');
         if (!modal || !body || !rep) return;
 
-        const sevLabel = rep.severity === 'sev' ? 'Severe' : rep.severity === 'mod' ? 'Moderate' : 'Minor';
-        if (titleEl) titleEl.textContent = `${rep.brgy} • ${rep.category}`;
+        const sevLabel = rep.severity === 'sev' ? 'Severe' : rep.severity === 'mod' ? 'Moderate' : rep.severity === 'min' ? 'Minor' : 'Not recorded';
+        if (titleEl) titleEl.textContent = `${[rep.brgy, rep.municipality].filter(Boolean).join(', ')} • ${rep.category}`;
         if (subEl) subEl.textContent = `Submitted ${rep.time} • ${rep.status}`;
 
         body.innerHTML = `
-            ${rep.photoUrl ? `<img src="${escapeHtml(rep.photoUrl)}" alt="Uploaded damage photo" class="detail-photo">` : ''}
-            <p class="tc-desc"><b>Report Notes:</b> ${escapeHtml(rep.title)}</p>
+            ${rep.photoUrl ? `<img src="${escapeHtml(rep.photoUrl)}" alt="Uploaded damage photo" class="detail-photo">` : '<p class="tc-desc">No evidence photo is available for this report.</p>'}
+            <p class="tc-desc"><b>Reported location &amp; notes:</b> ${escapeHtml(rep.location || rep.title)}</p>
             <p class="tc-desc"><b>Gemini Assessment:</b> ${escapeHtml(rep.desc)}</p>
             <div class="detail-kv">
+                <div><span>Report Reference</span><b>${escapeHtml(rep.reportId)}</b></div>
                 <div><span>Severity</span><b>${escapeHtml(sevLabel)}</b></div>
                 <div><span>AI Confidence</span><b>${escapeHtml(rep.score)}</b></div>
                 <div><span>Reporter</span><b>${escapeHtml(rep.role || 'Community Resident')}</b></div>
-                <div><span>Coordinates</span><b>${rep.coords[0].toFixed(4)}, ${rep.coords[1].toFixed(4)}</b></div>
+                <div><span>Exact map pin</span><b>${rep.coords ? `${rep.coords[0].toFixed(6)}, ${rep.coords[1].toFixed(6)}` : 'Exact coordinates unavailable'}</b></div>
             </div>
             <div class="modal-foot">
                 <button type="button" class="btn-primary" id="btn-detail-locate">Locate Pin on Map</button>
                 <button type="button" class="btn-cancel" id="btn-detail-close-foot">Close</button>
             </div>
         `;
+        const detailPhoto = body.querySelector('.detail-photo');
+        if (detailPhoto) {
+            detailPhoto.addEventListener('error', () => {
+                const unavailable = document.createElement('p');
+                unavailable.className = 'tc-desc tc-photo-unavailable';
+                unavailable.textContent = 'Evidence photo file is unavailable.';
+                detailPhoto.replaceWith(unavailable);
+            }, { once: true });
+        }
 
         modal.style.display = 'flex';
         const closeBtn = document.getElementById('btn-close-detail');
@@ -218,7 +190,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const locateBtn = document.getElementById('btn-detail-locate');
         if (locateBtn) {
+            locateBtn.disabled = !rep.coords;
             locateBtn.addEventListener('click', () => {
+                if (!rep.coords) return;
                 closeReportDetailModal();
                 if (map) {
                     map.flyTo(rep.coords, 15, { duration: 1.1 });
@@ -260,8 +234,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!userReports.length) {
             container.innerHTML = `
                 <div class="empty-reports-state">
-                    <b>No damage reports yet</b>
-                    <span>Upload a damage photo above to run Gemini classification and submit to MDRRMO.</span>
+                    <b>${reportLoadError ? 'Reports are currently unavailable' : 'No damage reports yet'}</b>
+                    <span>${reportLoadError || 'Submitted reports will appear here after they are saved.'}</span>
                 </div>
             `;
             return;
@@ -269,22 +243,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
         container.innerHTML = userReports.map((rep, idx) => {
             const isVerified = rep.statusCode === 'verified';
-            const sevLabel = rep.severity === 'sev' ? 'Severe' : rep.severity === 'mod' ? 'Moderate' : 'Minor';
+            const sevLabel = rep.severity === 'sev' ? 'Severe' : rep.severity === 'mod' ? 'Moderate' : rep.severity === 'min' ? 'Minor' : 'Not recorded';
 
             return `
                 <article class="timeline-card" data-index="${idx}">
                     <div class="tc-top">
-                        <b>${escapeHtml(rep.brgy)}</b>
+                        <b>${escapeHtml([rep.brgy, rep.municipality].filter(Boolean).join(', '))}</b>
                         <time class="tc-time">${escapeHtml(rep.time)}</time>
                     </div>
                     ${rep.photoUrl ? `
                         <div class="tc-photo-preview">
                             <img src="${escapeHtml(rep.photoUrl)}" alt="Damage photograph" class="tc-card-img" loading="lazy" />
                         </div>
-                    ` : ''}
+                    ` : '<div class="tc-photo-unavailable">No evidence photo available</div>'}
                     <div class="tc-meta">
                         <span class="tag-severity ${escapeHtml(rep.severity)}">${escapeHtml(sevLabel)}</span>
                         <span>AI Confidence: <b>${escapeHtml(rep.score)}</b></span>
+                        <span class="tc-code-pill" title="Report ID">${escapeHtml(rep.reportId)}</span>
                     </div>
                     <p class="tc-desc">${escapeHtml(rep.title)}</p>
                     <div class="tc-stepper">
@@ -301,6 +276,15 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         }).join('');
 
+        container.querySelectorAll('.tc-card-img').forEach(image => {
+            image.addEventListener('error', () => {
+                const unavailable = document.createElement('div');
+                unavailable.className = 'tc-photo-unavailable';
+                unavailable.textContent = 'Evidence photo file is unavailable';
+                image.closest('.tc-photo-preview').replaceWith(unavailable);
+            }, { once: true });
+        });
+
         container.querySelectorAll('.timeline-card').forEach(card => {
             card.addEventListener('click', () => {
                 const idx = Number(card.getAttribute('data-index'));
@@ -310,17 +294,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // =========================================================================
     // 4. MAPLIBRE MAP — SAME BASEMAP ENGINE / STYLE AS ADMIN DASHBOARD
-    //    User portal overlays, report pins, controls and map interactions remain.
-    // =========================================================================
+
     const mapCanvas = document.getElementById('user-map-canvas');
     const mapState = document.getElementById('user-map-state');
     let mapEngine = null;
     let currentViewType = 'grid';
+    let selectedReportCoords = null;
+    let isPickingReportLocation = false;
+    let reportLocationMarker = null;
+    let pendingLocationRequest = null;
     const reportMarkers = [];
     const shelterMarkers = [];
-    const overlayVisibility = { flood: true, evac: true, incidents: true };
+    const evacuationCenters = window.BATANGAS_EVACUATION_CENTERS;
+    if (!Array.isArray(evacuationCenters)) {
+        console.error('Evacuation-center reference data could not be loaded.');
+        showToast('Evacuation References Unavailable', 'The province-wide center list could not be loaded. Please reload the page.', 'error');
+    }
+    const overlayVisibility = { evac: true, incidents: true };
 
     const baseMapUrls = {
         grid: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
@@ -356,15 +347,8 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    function showMapState(kind) {
-        if (!mapState) return;
-        if (!kind) { mapState.hidden = true; return; }
-        mapState.hidden = false;
-        mapState.innerHTML = kind === 'loading'
-            ? '<div><div class="map-spinner"></div><b>Loading map data…</b>Batangas City Spatial Grid</div>'
-            : '<div><b>Map tiles could not be loaded</b><p style="font-size:12px;color:var(--muted);margin:4px 0 8px;">Network or ad-blocker may be restricting tile domains.</p><button type="button" id="map-retry">Retry Loading Tiles</button></div>';
-        const retry = document.getElementById('map-retry');
-        if (retry) retry.addEventListener('click', updateMapTileLayer);
+    function showMapState() {
+        if (mapState) mapState.hidden = true;
     }
 
     function safeMapPopup(html) {
@@ -440,10 +424,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!mapEngine || !rep || !Array.isArray(rep.coords)) return null;
         const marker = createMapMarker(rep.coords, createRadarIcon(rep.severity).html, `
             <div style="font-size:12px;line-height:1.45;min-width:200px;">
-                <b style="font-size:13px;color:#0F172A;">${escapeHtml(rep.brgy)}</b>
+                <b style="font-size:13px;color:#0F172A;">${escapeHtml([rep.brgy, rep.municipality].filter(Boolean).join(', '))}</b>
                 <div style="font-weight:700;color:#1E293B;margin-top:2px;">${escapeHtml(rep.title)}</div>
                 <div style="font-size:11px;color:#64748B;margin:4px 0;">${escapeHtml(rep.desc)}</div>
                 <div style="font-size:10px;border-top:1px solid #E2E8F0;padding-top:4px;color:#475569;">
+                    <b>Report:</b> ${escapeHtml(rep.reportId)}<br>
+                    <b>Location:</b> ${escapeHtml(rep.location || rep.title)}<br>
+                    <b>Exact pin:</b> ${rep.coords[0].toFixed(6)}, ${rep.coords[1].toFixed(6)}<br>
                     <b>Status:</b> ${escapeHtml(rep.status)}
                 </div>
             </div>
@@ -460,67 +447,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function addUserOverlayLayers() {
-        if (!mapEngine || mapEngine.getSource('user-flood-zone')) return;
-
-        mapEngine.addSource('user-flood-zone', {
-            type: 'geojson',
-            data: {
-                type: 'Feature',
-                properties: {},
-                geometry: {
-                    type: 'Polygon',
-                    coordinates: [[
-                        [121.0450, 13.7420], [121.0580, 13.7480],
-                        [121.0620, 13.7580], [121.0540, 13.7640],
-                        [121.0400, 13.7530], [121.0450, 13.7420]
-                    ]]
-                }
-            }
-        });
-        mapEngine.addLayer({
-            id: 'user-flood-fill', type: 'fill', source: 'user-flood-zone',
-            paint: { 'fill-color': '#3B82F6', 'fill-opacity': 0.25 }
-        });
-        mapEngine.addLayer({
-            id: 'user-flood-outline', type: 'line', source: 'user-flood-zone',
-            paint: { 'line-color': '#2563EB', 'line-width': 2, 'line-dasharray': [2, 2] }
-        });
-
-        mapEngine.addSource('user-evac-route', {
-            type: 'geojson',
-            data: {
-                type: 'Feature',
-                properties: {},
-                geometry: {
-                    type: 'LineString',
-                    coordinates: [[121.0500, 13.7450], [121.0550, 13.7500], [121.0620, 13.7540]]
-                }
-            }
-        });
-        mapEngine.addLayer({
-            id: 'user-evac-route-line', type: 'line', source: 'user-evac-route',
-            paint: { 'line-color': '#10B981', 'line-width': 3, 'line-dasharray': [2, 2], 'line-opacity': 0.85 }
-        });
-
+        if (!mapEngine || !mapEngine.isStyleLoaded()) return;
         shelterMarkers.forEach(marker => marker.removeFrom());
         shelterMarkers.length = 0;
         const shelterHtml = '<div style="background:#059669;width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;">E</div>';
-        shelterMarkers.push(createMapMarker([13.7540, 121.0620], shelterHtml,
-            '<b>Batangas City Sports Coliseum</b><br>Status: OPEN (2,125 / 2,500 capacity)'));
-        shelterMarkers.push(createMapMarker([13.7680, 121.0520], shelterHtml,
-            '<b>BatStateU Pablo Borbon Gymnasium</b><br>Status: OPEN (720 / 1,800 capacity)'));
+        (Array.isArray(evacuationCenters) ? evacuationCenters : []).forEach(center => {
+            const location = [center.barangay, center.municipality].filter(Boolean).join(', ');
+            const popup = `<div style="font-size:12px;line-height:1.45;min-width:190px;">
+                <b>${escapeHtml(center.name)}</b>
+                <div>${escapeHtml(location)}</div>
+                <div>${escapeHtml(center.precision)}; pin is not a confirmed building location.</div>
+                <div>${escapeHtml(center.reported)}. Current availability and capacity are unverified.</div>
+                <div>Source: ${escapeHtml(center.sourceLabel)}</div>
+            </div>`;
+            shelterMarkers.push(createMapMarker([center.lat, center.lng], shelterHtml, popup));
+        });
 
         applyOverlayVisibility();
     }
 
     function applyOverlayVisibility() {
         if (!mapEngine || !mapEngine.isStyleLoaded()) return;
-        ['user-flood-fill', 'user-flood-outline'].forEach(id => {
-            if (mapEngine.getLayer(id)) mapEngine.setLayoutProperty(id, 'visibility', overlayVisibility.flood ? 'visible' : 'none');
-        });
-        ['user-evac-route-line'].forEach(id => {
-            if (mapEngine.getLayer(id)) mapEngine.setLayoutProperty(id, 'visibility', overlayVisibility.evac ? 'visible' : 'none');
-        });
+
         shelterMarkers.forEach(marker => overlayVisibility.evac ? marker.addTo() : marker.removeFrom());
         if (overlayVisibility.incidents) reportMarkerGroup.addTo();
         else reportMarkerGroup.removeFrom();
@@ -528,10 +476,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateMapTileLayer() {
         if (!mapEngine) return;
-        showMapState('loading');
+        showMapState();
         mapEngine.setStyle(buildBaseStyle(currentViewType));
         mapEngine.once('style.load', () => {
             addUserOverlayLayers();
+            syncReportMarkers();
             showMapState(null);
             applyOverlayVisibility();
         });
@@ -542,17 +491,22 @@ document.addEventListener('DOMContentLoaded', () => {
             mapEngine = new maplibregl.Map({
                 container: mapCanvas,
                 style: buildBaseStyle('grid'),
-                center: [121.0583, 13.7565],
-                zoom: 14,
+                center: [121.05, 13.82],
+                zoom: 8,
                 attributionControl: true,
                 cooperativeGestures: false
             });
-            mapEngine.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
             mapEngine.on('load', () => {
                 addUserOverlayLayers();
+                syncReportMarkers();
                 showMapState(null);
                 mapEngine.resize();
+                mapEngine.fitBounds([[120.45, 13.35], [121.7, 14.25]], { padding: 38, maxZoom: 9 });
                 window.__userMapReady = true;
+            });
+            mapEngine.on('click', event => {
+                if (!isPickingReportLocation) return;
+                setReportLocation([event.lngLat.lat, event.lngLat.lng], 'Map pin selected');
             });
             mapEngine.on('error', event => {
                 const message = event && event.error && event.error.message ? event.error.message : '';
@@ -562,17 +516,13 @@ document.addEventListener('DOMContentLoaded', () => {
             [80, 300, 700].forEach(ms => setTimeout(() => mapEngine && mapEngine.resize(), ms));
         } catch (err) {
             console.error('Error initializing user map:', err);
-            showMapState('error');
+            showMapState();
         }
     }
 
     // GIS overlay controls
-    const chkFlood = document.getElementById('user-ov-flood');
     const chkEvac = document.getElementById('user-ov-evac');
     const chkIncidents = document.getElementById('user-ov-incidents');
-    if (chkFlood) chkFlood.addEventListener('change', e => {
-        overlayVisibility.flood = e.target.checked; applyOverlayVisibility();
-    });
     if (chkEvac) chkEvac.addEventListener('change', e => {
         overlayVisibility.evac = e.target.checked; applyOverlayVisibility();
         shelterMarkers.forEach(marker => overlayVisibility.evac ? marker.addTo() : marker.removeFrom());
@@ -581,7 +531,23 @@ document.addEventListener('DOMContentLoaded', () => {
         overlayVisibility.incidents = e.target.checked; applyOverlayVisibility();
     });
 
-    // Reports load from backend (with graceful fallback)
+    // Wire up Map Zoom In / Zoom Out buttons
+    const btnUserZoomIn = document.getElementById('user-zoom-in');
+    const btnUserZoomOut = document.getElementById('user-zoom-out');
+
+    if (btnUserZoomIn) {
+        btnUserZoomIn.addEventListener('click', () => {
+            if (mapEngine) mapEngine.zoomIn({ duration: 250 });
+        });
+    }
+
+    if (btnUserZoomOut) {
+        btnUserZoomOut.addEventListener('click', () => {
+            if (mapEngine) mapEngine.zoomOut({ duration: 250 });
+        });
+    }
+
+    // The backend is authoritative; never substitute demonstration reports when offline.
     async function loadReportsFromBackend() {
         try {
             const res = await fetch(`${API_BASE}/reports`);
@@ -589,13 +555,20 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await res.json();
             const list = Array.isArray(data) ? data : (data.reports || []);
             userReports = list.map(normalizeReport);
-        } catch {
-            userReports = fallbackReports.map(normalizeReport);
+            reportLoadError = '';
+        } catch (error) {
+            userReports = [];
+            reportLoadError = 'Could not load reports from the server. Check your connection and try again.';
+            console.error('Unable to load submitted reports:', error);
         }
         renderUserReports();
         syncReportMarkers();
     }
     loadReportsFromBackend();
+    setInterval(loadReportsFromBackend, 5000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadReportsFromBackend();
+    });
 
     const tabButtons = document.querySelectorAll('.tabs button');
     tabButtons.forEach(btn => {
@@ -610,11 +583,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    const zoomInBtn = document.getElementById('user-zoom-in');
-    const zoomOutBtn = document.getElementById('user-zoom-out');
-    if (zoomInBtn) zoomInBtn.addEventListener('click', () => mapEngine && mapEngine.zoomIn({ duration: 180 }));
-    if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => mapEngine && mapEngine.zoomOut({ duration: 180 }));
-
     const mapCard = document.getElementById('map-card');
     const fsLink = document.getElementById('user-fullscreen-gis');
     if (fsLink && mapCard) {
@@ -626,29 +594,50 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    document.querySelectorAll('.btn-view-route').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const coordsStr = btn.getAttribute('data-coords');
-            const name = btn.getAttribute('data-name');
-            if (coordsStr && mapEngine) {
-                const [lat, lng] = coordsStr.split(',').map(Number);
-                mapEngine.flyTo({ center: [lng, lat], zoom: 15, duration: 1200 });
-                showToast('Evacuation Shelter Located', `Focused map on ${name}. Safe routes highlighted in green.`, 'info');
-                if (mapCard) mapCard.scrollIntoView({ behavior: 'smooth' });
-            }
-        });
-    });
+    const evacuationCenterList = document.getElementById('evacuation-center-list');
+    if (evacuationCenterList) {
+        evacuationCenterList.innerHTML = (Array.isArray(evacuationCenters) ? evacuationCenters : []).map(center => {
+            const location = [center.barangay, center.municipality].filter(Boolean).join(', ');
+            return `<article class="shelter-item">
+                <div class="shelter-top">
+                    <b>${escapeHtml(center.name)} — ${escapeHtml(center.municipality)}</b>
+                    <span class="shelter-status">AREA REF</span>
+                </div>
+                <p class="shelter-loc">${escapeHtml(location)} · ${escapeHtml(center.precision)}</p>
+                <p class="shelter-loc">${escapeHtml(center.reported)}. Exact venue and current operating status are not confirmed.</p>
+                <div class="shelter-meta">
+                    <span>${escapeHtml(center.sourceLabel)}</span>
+                    <button type="button" class="btn-view-route" data-center-id="${escapeHtml(center.id)}">View area</button>
+                </div>
+                <small class="shelter-source">Map reference: <a href="${center.mapUrl}" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · © OpenStreetMap contributors</small>
+            </article>`;
+        }).join('');
 
-    // Compatibility adapter for existing portal actions that focus a report.
+        evacuationCenterList.addEventListener('click', event => {
+            const button = event.target.closest('.btn-view-route');
+            if (!button) return;
+            const centerIndex = evacuationCenters.findIndex(center => center.id === button.dataset.centerId);
+            const center = evacuationCenters[centerIndex];
+            if (!center || !mapEngine) {
+                showToast('Map Unavailable', 'The evacuation-center area map is not ready yet.', 'warning');
+                return;
+            }
+            const zoom = center.precision === 'Barangay-area reference' ? 11 : 9;
+            mapEngine.flyTo({ center: [center.lng, center.lat], zoom, duration: 1200 });
+            if (mapCard) mapCard.scrollIntoView({ behavior: 'smooth' });
+            const marker = shelterMarkers[centerIndex];
+            if (marker) setTimeout(() => marker.openPopup(), 1300);
+        });
+    }
+
     const map = {
         flyTo: (coords, zoom = 14, opts = {}) => mapEngine && mapEngine.flyTo({
             center: [coords[1], coords[0]], zoom, duration: Math.round((opts.duration || 1) * 1000)
         })
     };
 
-    // =========================================================================
     // 5. PHOTO UPLOAD + INSTANT GEMINI CLASSIFICATION + REPORT SUBMISSION
-    // =========================================================================
+
     const form = document.getElementById('citizen-report-form');
     const dropzone = document.getElementById('user-dropzone');
     const fileInput = document.getElementById('user-photo-file');
@@ -661,6 +650,79 @@ document.addEventListener('DOMContentLoaded', () => {
     const categorySelect = document.getElementById('user-category');
     const btnSubmit = document.getElementById('btn-submit-report');
     const btnReset = document.getElementById('btn-reset-report');
+    const useCurrentLocationBtn = document.getElementById('btn-use-current-location');
+
+    function getCurrentDeviceLocation() {
+        if (!navigator.geolocation) {
+            return Promise.reject(new Error(
+                'Current location is unavailable here. Open this site on HTTPS or localhost, or select the point on the map.'
+            ));
+        }
+        if (pendingLocationRequest) return pendingLocationRequest;
+        if (btnReset) btnReset.disabled = true;
+
+        pendingLocationRequest = new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(position => {
+                const { latitude, longitude, accuracy } = position.coords;
+                if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
+                    || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+                    reject(new Error('Your device returned invalid coordinates. Choose the point on the map instead.'));
+                    return;
+                }
+                resolve({
+                    coords: [latitude, longitude],
+                    accuracy: Number.isFinite(accuracy) && accuracy >= 0 ? accuracy : null
+                });
+            }, error => {
+                const message = error.code === 1
+                    ? 'Location permission was denied. Allow location access in your browser settings, or select the point on the map.'
+                    : error.code === 3
+                        ? 'Getting your location timed out. Try again, or select the point on the map.'
+                        : 'Your device could not determine a location. Check its location services, or select the point on the map.';
+                reject(new Error(message));
+            }, {
+                enableHighAccuracy: true,
+                timeout: 20000,
+                maximumAge: 0
+            });
+        }).finally(() => {
+            pendingLocationRequest = null;
+            if (btnReset) btnReset.disabled = false;
+        });
+
+        return pendingLocationRequest;
+    }
+
+    function setReportLocation(coords, source, accuracy = null) {
+        selectedReportCoords = coords;
+        isPickingReportLocation = false;
+        if (mapCanvas) mapCanvas.style.cursor = '';
+
+        if (mapEngine) {
+            if (reportLocationMarker) {
+                reportLocationMarker.setLatLng(coords);
+            } else {
+                reportLocationMarker = createMapMarker(
+                    coords,
+                    '<div style="width:22px;height:22px;border-radius:50%;background:#2563EB;border:4px solid #fff;box-shadow:0 1px 8px rgba(0,0,0,.55);"></div>',
+                    '<b>Selected report location</b>'
+                );
+            }
+            mapEngine.flyTo({ center: [coords[1], coords[0]], zoom: 16, duration: 900 });
+        }
+
+        const accuracyText = Number.isFinite(accuracy) ? ` (±${Math.round(accuracy)} m)` : '';
+        const coordinatesText = `${coords[0].toFixed(6)}, ${coords[1].toFixed(6)}`;
+        const status = document.getElementById('report-location-status');
+        if (status) {
+            status.textContent = `${source}${accuracyText}: ${coordinatesText}`;
+            status.setAttribute('aria-live', 'polite');
+        }
+        const mapPickHelp = document.getElementById('user-map-pick-help');
+        if (mapPickHelp) mapPickHelp.textContent = `Exact report location selected: ${coordinatesText}`;
+        const pickButton = document.getElementById('btn-pick-report-location');
+        if (pickButton) pickButton.textContent = 'Change map pin';
+    }
 
     function setCategoryValue(val, fromAi = false) {
         if (!categorySelect || !val) return;
@@ -693,7 +755,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (warnEl) {
             if (ai.is_valid_disaster_image === false) {
-                warnEl.textContent = 'Notice: Uploaded image may not show disaster infrastructure damage. Please verify before submitting.';
+                warnEl.textContent = 'The AI is uncertain about this image. Review or change the suggested category before submitting.';
                 warnEl.style.display = 'block';
             } else {
                 warnEl.style.display = 'none';
@@ -701,7 +763,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Also update preview box inside upload dropzone
         const boxEl = document.getElementById('user-ai-result-box');
         const boxCat = document.getElementById('user-ai-category-badge');
         const boxSev = document.getElementById('user-ai-severity-badge');
@@ -767,10 +828,6 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const fd = new FormData();
             fd.append('photo', file);
-            const brgyEl = document.getElementById('user-barangay');
-            const descEl = document.getElementById('user-desc');
-            if (brgyEl) fd.append('barangay', brgyEl.value);
-            if (descEl && descEl.value.trim()) fd.append('description', descEl.value.trim());
 
             const res = await fetch(`${API_BASE}/classify-photo`, {
                 method: 'POST',
@@ -786,10 +843,11 @@ document.addEventListener('DOMContentLoaded', () => {
             latestAiClassification = ai;
             renderAiResultCard(ai);
             if (ai.category) setCategoryValue(ai.category, true);
+            const confidence = Number.isFinite(ai.confidence) ? Math.round(ai.confidence) : 0;
 
             showToast(
                 'Gemini AI Classification Ready',
-                `Detected ${ai.category || 'damage'} (${Math.round(ai.confidence || 85)}% confidence).`,
+                `Suggested ${ai.category || 'damage'} (${confidence}% confidence). Please review before submitting.`,
                 'success'
             );
         } catch {
@@ -856,8 +914,58 @@ document.addEventListener('DOMContentLoaded', () => {
         btnReset.addEventListener('click', () => {
             if (form) form.reset();
             userManuallyPickedCategory = false;
+            selectedReportCoords = null;
+            isPickingReportLocation = false;
+            if (reportLocationMarker) {
+                reportLocationMarker.removeFrom();
+                reportLocationMarker = null;
+            }
+            const locationStatus = document.getElementById('report-location-status');
+            if (locationStatus) locationStatus.textContent = 'If you have not chosen a pin, your current location will be requested on submit. Allow browser location access, or choose the incident point on the map.';
+            const pickButton = document.getElementById('btn-pick-report-location');
+            if (pickButton) pickButton.textContent = 'Choose exact point on map';
+            const mapPickHelp = document.getElementById('user-map-pick-help');
+            if (mapPickHelp) mapPickHelp.textContent = 'If no pin is selected, your current location will be requested on submit; you can also choose the exact point on the map.';
+            if (mapCanvas) mapCanvas.style.cursor = '';
             resetPhotoAndAi();
             if (btnSubmit) btnSubmit.disabled = false;
+        });
+    }
+
+    const pickReportLocationBtn = document.getElementById('btn-pick-report-location');
+    if (useCurrentLocationBtn) {
+        useCurrentLocationBtn.addEventListener('click', async () => {
+            useCurrentLocationBtn.disabled = true;
+            const status = document.getElementById('report-location-status');
+            if (status) status.textContent = 'Requesting your current location...';
+            try {
+                const location = await getCurrentDeviceLocation();
+                setReportLocation(location.coords, 'Current location captured', location.accuracy);
+            } catch (error) {
+                const message = error.message || 'Could not get your current location. Choose the point on the map instead.';
+                if (status) status.textContent = message;
+                showToast('Current Location Unavailable', message, 'warning');
+            } finally {
+                useCurrentLocationBtn.disabled = false;
+            }
+        });
+    }
+
+    if (pickReportLocationBtn) {
+        pickReportLocationBtn.addEventListener('click', () => {
+            if (!mapEngine) {
+                showToast('Map Unavailable', 'The map is not ready. Please try again before submitting.', 'error');
+                return;
+            }
+            isPickingReportLocation = true;
+            pickReportLocationBtn.textContent = 'Tap the exact incident point on the map';
+            const status = document.getElementById('report-location-status');
+            if (status) status.textContent = 'Map selection active — tap the exact incident location.';
+            const mapPickHelp = document.getElementById('user-map-pick-help');
+            if (mapPickHelp) mapPickHelp.textContent = 'Tap the map to set the exact incident coordinates.';
+            if (mapCanvas) mapCanvas.style.cursor = 'crosshair';
+            const mapCard = document.getElementById('map-card');
+            if (mapCard) mapCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
     }
 
@@ -866,18 +974,43 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
 
             const role = form.querySelector('input[name="user-role"]:checked').value;
-            const district = document.getElementById('user-district').value;
+            const userName = document.getElementById('user-name').value.trim();
+            const email = document.getElementById('user-email').value.trim();
             const municipality = document.getElementById('user-municipality').value;
             const barangay = document.getElementById('user-barangay').value;
             const category = document.getElementById('user-category').value;
-
-            if (!district || !municipality || !barangay) {
-                showToast('Location Incomplete', 'Please select a district, city / municipality, and barangay.', 'warning');
-                return;
-            }
             const desc = document.getElementById('user-desc').value.trim();
             const file = fileInput && fileInput.files ? fileInput.files[0] : null;
-            const coords = barangayCoordinates[barangay] || [13.7565, 121.0583];
+
+            if (!municipality || !barangay) {
+                showToast('Location Incomplete', 'Please select a city / municipality and barangay.', 'warning');
+                return;
+            }
+            if (!userName || userName.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+                showToast('Contact Details Required', 'Enter your name and a valid email address to receive the verification notice.', 'warning');
+                return;
+            }
+            if (!file) {
+                showToast('Evidence Photo Required', 'Upload the incident photo so it can be reviewed after verification.', 'warning');
+                return;
+            }
+
+            if (!selectedReportCoords) {
+                if (btnSubmit) btnSubmit.disabled = true;
+                const locationStatus = document.getElementById('report-location-status');
+                if (locationStatus) locationStatus.textContent = 'Requesting your current location...';
+                try {
+                    const location = await getCurrentDeviceLocation();
+                    setReportLocation(location.coords, 'Current location captured', location.accuracy);
+                } catch (error) {
+                    const message = error.message || 'Could not get your current location. Choose the point on the map instead.';
+                    if (locationStatus) locationStatus.textContent = message;
+                    showToast('Current Location Required', message, 'warning');
+                    if (btnSubmit) btnSubmit.disabled = false;
+                    return;
+                }
+            }
+            const coords = selectedReportCoords;
 
             if (btnSubmit) btnSubmit.disabled = true;
 
@@ -885,8 +1018,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
                 const fd = new FormData();
+                fd.append('user_name', userName);
+                fd.append('email', email);
                 fd.append('role', role);
-                fd.append('district', district);
                 fd.append('municipality', municipality);
                 fd.append('barangay', barangay);
                 fd.append('category', category);
@@ -903,30 +1037,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     body: fd
                 });
 
-                if (!res.ok) throw new Error('Failed to save report');
+                if (!res.ok) {
+                    const errorBody = await res.json().catch(() => ({}));
+                    throw new Error(errorBody.error || `Report submission failed (${res.status}).`);
+                }
                 const data = await res.json();
                 savedReport = normalizeReport(data.report || data);
-            } catch {
-                const fallbackSev = latestAiClassification?.severity || (category === 'COLLAPSE' || category === 'ROOF OFF' ? 'sev' : 'mod');
-                const fallbackConf = latestAiClassification?.confidence ? `${Math.round(latestAiClassification.confidence)}%` : '84%';
-                savedReport = normalizeReport({
-                    id: 'rep-' + Date.now(),
-                    role,
-                    district,
-                    municipality,
-                    barangay,
-                    category,
-                    description: desc,
-                    ai_summary: latestAiClassification?.summary || `Submitted by ${role}.`,
-                    severity: fallbackSev,
-                    score: fallbackConf,
-                    status: 'Pending MDRRMO Review',
-                    status_code: 'pending',
-                    time: 'Just now',
-                    photoUrl: photoPreviewImg && photoPreviewImg.src ? photoPreviewImg.src : '',
-                    lat: coords[0],
-                    lng: coords[1]
-                });
+            } catch (error) {
+                showToast('Submission Failed', error.message || 'The report could not be saved. Check your connection and try again.', 'error');
+                if (btnSubmit) btnSubmit.disabled = false;
+                return;
             }
 
             userReports.unshift(savedReport);
@@ -940,12 +1060,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
             form.reset();
             userManuallyPickedCategory = false;
+            selectedReportCoords = null;
+            isPickingReportLocation = false;
+            if (reportLocationMarker) {
+                reportLocationMarker.removeFrom();
+                reportLocationMarker = null;
+            }
+            const locationStatus = document.getElementById('report-location-status');
+            if (locationStatus) locationStatus.textContent = 'If you have not chosen a pin, your current location will be requested on submit. Allow browser location access, or choose the incident point on the map.';
+            if (pickReportLocationBtn) pickReportLocationBtn.textContent = 'Choose exact point on map';
+            const mapPickHelp = document.getElementById('user-map-pick-help');
+            if (mapPickHelp) mapPickHelp.textContent = 'If no pin is selected, your current location will be requested on submit; you can also choose the exact point on the map.';
+            if (mapCanvas) mapCanvas.style.cursor = '';
             resetPhotoAndAi();
             if (btnSubmit) btnSubmit.disabled = false;
 
             showToast(
                 'Damage Report Submitted',
-                `${savedReport.brgy} (${savedReport.category}) queued for MDRRMO review.`,
+                `${savedReport.reportId} for ${[savedReport.brgy, savedReport.municipality].filter(Boolean).join(', ')} queued for MDRRMO review.`,
                 'success'
             );
 
@@ -963,6 +1095,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnCloseSos = document.getElementById('btn-close-sos');
     const btnCancelSos = document.getElementById('btn-cancel-sos');
     const sosForm = document.getElementById('sos-form');
+    const useSosLocationBtn = document.getElementById('btn-use-sos-location');
+    const sosLocationStatus = document.getElementById('sos-location-status');
+    let sosCoords = null;
     let lastFocusedBeforeModal = null;
 
     function openSosModal() {
@@ -977,6 +1112,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeSosModal() {
         if (modalSos) modalSos.style.display = 'none';
         if (sosForm) sosForm.reset();
+        sosCoords = null;
+        if (sosLocationStatus) {
+            sosLocationStatus.textContent = 'Attach your current location to place an accurate map pin. Without it, the alert will use your selected municipality, barangay, and landmark.';
+        }
         if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
             lastFocusedBeforeModal.focus();
         }
@@ -986,6 +1125,26 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnSidebarSos) btnSidebarSos.addEventListener('click', openSosModal);
     if (btnCloseSos) btnCloseSos.addEventListener('click', closeSosModal);
     if (btnCancelSos) btnCancelSos.addEventListener('click', closeSosModal);
+    if (useSosLocationBtn) {
+        useSosLocationBtn.addEventListener('click', async () => {
+            useSosLocationBtn.disabled = true;
+            if (sosLocationStatus) sosLocationStatus.textContent = 'Requesting your current location...';
+            try {
+                const location = await getCurrentDeviceLocation();
+                sosCoords = location.coords;
+                if (sosLocationStatus) {
+                    sosLocationStatus.textContent = `Exact map pin attached (${location.coords[0].toFixed(6)}, ${location.coords[1].toFixed(6)}).`;
+                }
+            } catch (error) {
+                sosCoords = null;
+                const message = error.message || 'Current location could not be captured.';
+                if (sosLocationStatus) sosLocationStatus.textContent = `${message} The alert can still be submitted with the address fields.`;
+                showToast('Location Not Attached', message, 'warning');
+            } finally {
+                useSosLocationBtn.disabled = false;
+            }
+        });
+    }
 
     if (modalSos) {
         modalSos.addEventListener('click', (e) => {
@@ -1007,44 +1166,59 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
 
             const sosType = sosForm.querySelector('input[name="sos-type"]:checked').value;
+            const municipality = document.getElementById('sos-municipality').value;
             const barangay = document.getElementById('sos-barangay').value;
             const people = document.getElementById('sos-people-count').value;
             const address = document.getElementById('sos-address').value.trim();
             const contact = document.getElementById('sos-contact').value.trim();
-            const coords = barangayCoordinates[barangay] || [13.7565, 121.0583];
+            const coords = sosCoords;
+
+            if (!municipality || !barangay) {
+                showToast('Location Incomplete', 'Select a city / municipality and barangay for the emergency alert.', 'warning');
+                return;
+            }
 
             try {
-                await fetch(`${API_BASE}/sos`, {
+                const payload = {
+                    sos_type: sosType,
+                    municipality,
+                    barangay,
+                    people_count: people,
+                    address,
+                    contact
+                };
+                if (coords) {
+                    payload.lat = coords[0];
+                    payload.lng = coords[1];
+                }
+                const response = await fetch(`${API_BASE}/sos`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        sos_type: sosType,
-                        barangay,
-                        people_count: people,
-                        address,
-                        contact,
-                        lat: coords[0],
-                        lng: coords[1]
-                    })
+                    body: JSON.stringify(payload)
                 });
-            } catch {
-                // Still show immediate local SOS feedback on map & toast
+                if (!response.ok) {
+                    const errorBody = await response.json().catch(() => ({}));
+                    throw new Error(errorBody.error || `SOS submission failed (${response.status}).`);
+                }
+            } catch (error) {
+                showToast('SOS Submission Failed', error.message || 'The emergency alert could not be saved.', 'error');
+                return;
             }
 
             closeSosModal();
 
             showToast(
-                'SOS Alert Dispatched to CDRRMO',
-                `Emergency alert received for ${barangay} (${sosType}, ${people} persons). Contact: ${contact}.`,
-                'error'
+                'SOS Alert Submitted',
+                `Saved for ${barangay}, ${municipality}. ResQ-Scan does not dispatch responders; call 911 or your local MDRRMO for immediate assistance.`,
+                'success'
             );
 
-            if (mapEngine) {
+            if (mapEngine && coords) {
                 const sosMarker = createMapMarker(coords,
                     '<div style="background:#D92D20;width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 14px rgba(217,45,32,.8);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:11px;animation:dp 1s infinite;">SOS</div>',
                     `<div style="font-size:12px;line-height:1.4;color:#B42318;">
-                        <b style="font-size:14px;">Live SOS Rescue Dispatch</b>
-                        <div style="font-weight:700;margin-top:2px;">${escapeHtml(barangay)} - ${escapeHtml(sosType)}</div>
+                        <b style="font-size:14px;">SOS Alert Map Pin</b>
+                        <div style="font-weight:700;margin-top:2px;">${escapeHtml(barangay)}, ${escapeHtml(municipality)} - ${escapeHtml(sosType)}</div>
                         <div><b>Location:</b> ${escapeHtml(address)}</div>
                         <div><b>People:</b> ${escapeHtml(people)}</div>
                         <div><b>Contact:</b> ${escapeHtml(contact)}</div>
@@ -1059,9 +1233,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // =========================================================================
     // 7. SCROLL-SPY NAVIGATION HIGHLIGHT
-    // =========================================================================
+    
     const navLinks = [...document.querySelectorAll('.user-nav .nav-item, .mobile-quick-nav .mnav-link')];
     const sectionIds = ['report-section', 'map-card', 'shelters-section', 'my-reports-section'];
     const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
@@ -1081,9 +1254,8 @@ document.addEventListener('DOMContentLoaded', () => {
         sections.forEach(sec => observer.observe(sec));
     }
 
-    // =========================================================================
     // 8. MODERN ACCESSIBLE CUSTOM DROPDOWN ENGINE
-    // =========================================================================
+
     function enhanceSelects(root = document) {
         root.querySelectorAll('select').forEach(sel => {
             if (sel.dataset.dd) return;
@@ -1127,7 +1299,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 items.forEach((d, i) => d.setAttribute('aria-selected', String(!ph && opts[i] === o)));
             }
 
-            // Builds the menu from the select's CURRENT options (re-run via 'dd:refresh')
             function build() {
                 menu.innerHTML = '';
                 opts = [...sel.options];
@@ -1241,59 +1412,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('click', () => document.querySelectorAll('.dd.open').forEach(x => x.classList.remove('open')));
 
-    // =========================================================================
-    // 9. CASCADING LOCATION DROPDOWNS (District > City / Municipality > Barangay)
-    // =========================================================================
+    // 9. CASCADING LOCATION DROPDOWNS (City / Municipality > Barangay)
+
     const poblacionBarangays = Array.from({ length: 24 }, (_, i) => `Barangay ${i + 1} (Poblacion)`);
 
     const BATANGAS_CITY_BARANGAYS = [
-        // Poblacion (Barangay 1‑24)
-        'Barangay 1', 'Barangay 2', 'Barangay 3', 'Barangay 4', 'Barangay 5', 'Barangay 6',
-        'Barangay 7', 'Barangay 8', 'Barangay 9', 'Barangay 10', 'Barangay 11', 'Barangay 12',
-        'Barangay 13', 'Barangay 14', 'Barangay 15', 'Barangay 16', 'Barangay 17', 'Barangay 18',
-        'Barangay 19', 'Barangay 20', 'Barangay 21', 'Barangay 22', 'Barangay 23', 'Barangay 24',
-        // Other barangays
-        'Alangilan', 'Balagtas', 'Balete', 'Banaba Center', 'Banaba Ibaba', 'Banaba Kanluran',
-        'Banaba Silangan', 'Bilogo', 'Bolbok', 'Bukal', 'Calicanto', 'Catandala', 'Concepcion',
-        'Conde Itaas', 'Conde Labak', 'Cuta', 'Dalig', 'Dela Paz', 'Dela Paz Pulot Aplaya',
-        'Dela Paz Pulot Itaas', 'Domoclay', 'Dumantay', 'Gulod Itaas', 'Gulod Labak',
-        'Haligue Kanluran', 'Haligue Silangan', 'Ilijan', 'Kumba', 'Kumintang Ibaba',
-        'Kumintang Ilaya', 'Libjo', 'Liponpon', 'Maapas', 'Mabacong (Matoco)', 'Mahabang Dahilig',
-        'Mahabang Parang', 'Mahacot Kanluran', 'Mahacot Silangan', 'Malalim', 'Malibayo', 'Malitam',
-        'Maruclap', 'Pagkilatan', 'Paharang Kanluran', 'Paharang Silangan', 'Pallocan Kanluran',
-        'Pallocan Silangan', 'Pinamucan', 'Pinamucan Ibaba', 'Pinamucan Silangan', 'Sampaga',
-        'San Agapito', 'San Agustin Kanluran', 'San Agustin Silangan', 'San Andres', 'San Antonio',
-        'San Isidro', 'San Jose Sico', 'San Miguel', 'San Nicolas', 'San Pablo', 'San Pascual',
-        'San Pedro', 'Santa Clara', 'Santa Rita Aplaya', 'Santa Rita Karsada', 'Santo Domingo',
-        'Santo Niño', 'Simlong', 'Sirang Lupa', 'Sorosoro Ibaba', 'Sorosoro Ilaya', 'Sorosoro Karsada',
-        'Tabangao Ambulong', 'Tabangao Aplaya (Tabangao Proper)', 'Tabangao Dao', 'Talahib Pandayan',
-        'Talahib Payapa', 'Talumpok Kanluran', 'Talumpok Silangan', 'Tinga Itaas', 'Tinga Labak',
-        'Tulo', 'Wawa'
+        ...poblacionBarangays,
+        'Cuta', 'Malitam', 'Santa Clara', 'Wawa',
+        'Liponpon', 'San Agapito', 'San Agustin Kanluran',
+        'San Agustin Silangan', 'San Andres', 'San Antonio',
+        'Alangilan', 'Balagtas', 'Balete', 'Banaba Center', 'Banaba Ibaba',
+        'Banaba Kanluran', 'Banaba Silangan', 'Bilogo', 'Bolbok', 'Bukal',
+        'Calicanto', 'Catandala', 'Concepcion', 'Conde Itaas', 'Conde Labak',
+        'Dalig', 'Dela Paz', 'Dela Paz Pulot Aplaya', 'Dela Paz Pulot Itaas',
+        'Domoclay', 'Dumantay', 'Gulod Itaas', 'Gulod Labak', 'Haligue Kanluran',
+        'Haligue Silangan', 'Ilihan', 'Kumba', 'Kumintang Ibaba', 'Kumintang Ilaya',
+        'Libjo', 'Maapas', 'Mabacong (Matoco)', 'Mahabang Dahilig', 'Mahabang Parang',
+        'Mahacot Kanluran', 'Mahacot Silangan', 'Malalim', 'Malibayo', 'Maruclap',
+        'Pagkilatan', 'Paharang Kanluran', 'Paharang Silangan', 'Pallocan Kanluran',
+        'Pallocan Silangan', 'Pinamucan', 'Pinamucan Ibaba', 'Pinamucan Silangan',
+        'Sampaga', 'San Isidro', 'San Jose Sico', 'San Miguel', 'San Pedro',
+        'Santa Rita Aplaya', 'Santa Rita Karsada', 'Santo Domingo', 'Santo Niño',
+        'Simlong', 'Sirang Lupa', 'Sorosoro Ibaba', 'Sorosoro Ilaya', 'Sorosoro Karsada',
+        'Tabangao Ambulong', 'Tabangao Aplaya (Tabangao Proper)', 'Tabangao Dao',
+        'Talahib Pandayan', 'Talahib Payapa', 'Talumpok Kanluran', 'Talumpok Silangan',
+        'Tinga Itaas', 'Tinga Labak', 'Tulo'
     ];
-
-    const DISTRICT_PLACES = {
-        '1st District': [
-            'Balayan', 'Calaca City', 'Calatagan', 'Lemery',
-            'Lian', 'Nasugbu', 'Taal', 'Tuy'
-        ],
-        '2nd District': [
-            'Bauan', 'Lobo', 'Mabini', 'San Luis', 'San Pascual', 'Tingloy'
-        ],
-        '3rd District': [
-            'Agoncillo', 'Alitagtag', 'Balete', 'Cuenca', 'Laurel', 'Malvar',
-            'Mataasnakahoy', 'San Nicolas', 'Santa Teresita', 'Santo Tomas City',
-            'Talisay', 'Tanauan City'
-        ],
-        '4th District': [
-            'Ibaan', 'Padre Garcia', 'Rosario', 'San Jose', 'San Juan', 'Taysan'
-        ],
-        '5th District': [
-            'Batangas City'
-        ],
-        '6th District': [
-            'Lipa City'
-        ]
-    };
 
     const BATANGAS_PLACES = {
         "Agoncillo": ["Adia", "Bagong Sikat", "Balangon", "Bangin", "Banyaga", "Barigon", "Bilibinwang", "Coral na Munti", "Guitna", "Mabini", "Pamiga", "Panhulan", "Pansipit", "Poblacion", "Pook", "San Jacinto", "San Teodoro", "Santa Cruz", "Santo Tomas", "Subic Ibaba", "Subic Ilaya"],
@@ -1332,10 +1476,10 @@ document.addEventListener('DOMContentLoaded', () => {
         "Tuy": ["Acle", "Bayudbud", "Bolboc", "Burgos (Poblacion)", "Dalima", "Dao", "Guinhawa", "Lumbangan", "Luna (Poblacion)", "Luntal", "Magahis", "Malibu", "Mataywanac", "Palincaro", "Putol", "Rillo (Poblacion)", "Rizal (Poblacion)", "Sabang", "San Jose", "Talon", "Toong", "Tuyon-Tuyon"]
     };
 
-    const DEFAULT_DISTRICT = '5th District';
-    const distSel = document.getElementById('user-district');
     const munSel = document.getElementById('user-municipality');
     const brgySel = document.getElementById('user-barangay');
+    const sosMunSel = document.getElementById('sos-municipality');
+    const sosBrgySel = document.getElementById('sos-barangay');
 
     function fillSelect(sel, entries, placeholder, emptyText) {
         if (!sel) return;
@@ -1356,52 +1500,42 @@ document.addEventListener('DOMContentLoaded', () => {
         sel.dispatchEvent(new Event('dd:refresh'));
     }
 
-    function populateMunicipalities() {
-        const towns = DISTRICT_PLACES[distSel.value] || [];
-        fillSelect(
-            munSel,
-            towns.map(t => ({ value: t, label: t })),
-            'Select city / municipality',
-            'Select a district first'
-        );
-        if (towns.length === 1) {
-            munSel.value = towns[0];
-            munSel.dispatchEvent(new Event('dd:refresh'));
-        }
-        populateBarangays();
-    }
-
-    function populateBarangays() {
-        const town = munSel.value;
+    function populateBarangays(municipalitySelect, barangaySelect) {
+        const town = municipalitySelect.value;
         const list = BATANGAS_PLACES[town] || [];
-        const suffix = town && town !== 'Batangas City' ? ', ' + town : '';
         fillSelect(
-            brgySel,
-            list.map(n => ({ value: 'Brgy. ' + n.replace(/^Barangay /, '') + suffix, label: n })),
+            barangaySelect,
+            list.map(name => ({
+                value: 'Brgy. ' + name.replace(/^Barangay /, ''),
+                label: name
+            })),
             'Select barangay',
             town ? 'No barangays listed' : 'Select a city / municipality first'
         );
     }
 
     function initLocationDropdowns() {
-        if (!distSel || !munSel || !brgySel) return;
-        fillSelect(
-            distSel,
-            Object.keys(DISTRICT_PLACES).map(d => ({ value: d, label: d })),
-            'Select district',
-            'No districts available'
-        );
-        distSel.value = DEFAULT_DISTRICT;
-        distSel.dispatchEvent(new Event('dd:refresh'));
-        populateMunicipalities();
+        const towns = Object.keys(BATANGAS_PLACES).sort((a, b) => a.localeCompare(b));
+        const municipalityOptions = towns.map(town => ({ value: town, label: town }));
+        if (munSel && brgySel) {
+            fillSelect(munSel, municipalityOptions, 'Select city / municipality', 'No municipalities available');
+            fillSelect(brgySel, [], 'Select barangay', 'Select a city / municipality first');
+        }
+        if (sosMunSel && sosBrgySel) {
+            fillSelect(sosMunSel, municipalityOptions, 'Select city / municipality', 'No municipalities available');
+            fillSelect(sosBrgySel, [], 'Select barangay', 'Select a city / municipality first');
+        }
     }
 
-    if (distSel && munSel && brgySel) {
-        distSel.addEventListener('change', populateMunicipalities);
-        munSel.addEventListener('change', populateBarangays);
+    if (munSel && brgySel) {
+        munSel.addEventListener('change', () => populateBarangays(munSel, brgySel));
         if (form) form.addEventListener('reset', () => setTimeout(initLocationDropdowns, 0));
-        initLocationDropdowns();
     }
+    if (sosMunSel && sosBrgySel) {
+        sosMunSel.addEventListener('change', () => populateBarangays(sosMunSel, sosBrgySel));
+        if (sosForm) sosForm.addEventListener('reset', () => setTimeout(initLocationDropdowns, 0));
+    }
+    initLocationDropdowns();
 
     enhanceSelects();
 });

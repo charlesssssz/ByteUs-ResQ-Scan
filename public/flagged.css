@@ -1,8 +1,4 @@
-/* ResQ-Scan - Flagged Photos / Report ID Inspection View
-   Pixel-aligned with Batangas CDRRMO EOC standards */
-
- :root {
-  /* Same light-mode design tokens as the Admin Dashboard */
+:root {
   color-scheme: light;
   --bg: #F8FAFC;
   --surface: #FFFFFF;
@@ -57,9 +53,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
 
-/* =========================================================================
-   TOP NAV HEADER (Deep Navy)
-   ========================================================================= */
 .flagged-header {
   background: var(--navy-header);
   color: #FFFFFF;
@@ -150,7 +143,6 @@ a { color: inherit; text-decoration: none; }
   padding: 0 4px;
 }
 
-/* White Admin Button */
 .btn-admin-pill {
   display: inline-flex;
   align-items: center;
@@ -169,9 +161,6 @@ a { color: inherit; text-decoration: none; }
   transform: translateY(-1px);
 }
 
-/* =========================================================================
-   MAIN WORKSPACE
-   ========================================================================= */
 .flagged-main {
   flex: 1;
   max-width: 1440px;
@@ -286,6 +275,25 @@ a { color: inherit; text-decoration: none; }
 .sector-dropdown-wrapper select option {
   background: var(--surface);
   color: var(--ink);
+}
+.province-scope-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 0 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.province-scope-chip .icon-pin {
+  flex: none;
+  color: var(--blue);
 }
 .header-vsep {
   width: 1px;
@@ -402,9 +410,6 @@ a { color: inherit; text-decoration: none; }
   box-shadow: var(--shadow);
 }
 
-/* =========================================================================
-   LEFT: INSPECTION CARD (Leaflet Map & Photo Inspection)
-   ========================================================================= */
 .inspection-card {
   padding: 14px;
   display: flex;
@@ -566,6 +571,15 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid rgba(148, 163, 184, 0.2);
   display: block;
 }
+.photo-inspect-inner img[hidden],
+.photo-empty-state[hidden] {
+  display: none;
+}
+.photo-empty-state {
+  color: #CBD5E1;
+  font-size: 14px;
+  text-align: center;
+}
 .ai-box-marker {
   position: absolute;
   top: 22%;
@@ -631,9 +645,6 @@ a { color: inherit; text-decoration: none; }
   white-space: nowrap;
 }
 
-/* =========================================================================
-   RIGHT: DECISION SIDEBAR (AI Result + Officer Decision)
-   ========================================================================= */
 .decision-sidebar {
   display: flex;
   flex-direction: column;
@@ -879,9 +890,6 @@ a { color: inherit; text-decoration: none; }
   gap: 8px;
 }
 
-/* =========================================================================
-   TOAST FEEDBACK
-   ========================================================================= */
 .toast-stack {
   position: fixed;
   right: 24px;
@@ -971,10 +979,6 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
-
-/* =========================================================================
-   ADMIN DASHBOARD MATCH — same sidebar palette, spacing, and icon treatment
-   ========================================================================= */
 :root { --sidebar-w:260px; --navy:#0B1120; --navy-2:#0F172A; --navy-3:#0F1A2E; --navy-line:#1E293B; }
 .sidebar {
  position:fixed; inset:0 auto 0 0; width:var(--sidebar-w); z-index:60;
@@ -1030,12 +1034,7 @@ body.sidebar-collapsed .sidebar .nav a .end { display:none; }
  .flagged-main { margin-left:0; width:100%; }
 }
 
-/* ================================================================
-   SIDEBAR — EXACT ADMIN DASHBOARD THEME
-   Keep the existing ResQ-Scan logo untouched. These are the same
-   sidebar colors, icon sizing, borders, and active-state styles used
-   by the final Admin Dashboard rules in admin.css.
-   ================================================================ */
+
 :root {
     --sidebar-w: 260px;
 }
@@ -1091,8 +1090,6 @@ body.sidebar-collapsed .sidebar .nav a .end { display:none; }
     border-radius: 5px;
 }
 
-
-/* Admin Dashboard visual alignment: consistent typography, surfaces and controls */
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 14px;
@@ -1118,11 +1115,6 @@ body {
   display: block;
 }
 
-
-/* ==========================================================================
-   FLAGGED SIDEBAR — MATCH THE CURRENT ADMIN DASHBOARD
-   Sidebar-only presentation overrides; flagged-page content and map untouched.
-   ========================================================================== */
 :root {
     --sidebar-w: 260px;
 }
@@ -1213,9 +1205,16 @@ body {
     padding: 2px 8px;
     background: var(--navy-line);
     border-radius: 999px;
-    font-family: var(--font-mono);
+    font-family: var(--mono);
     font-size: 10px;
     color: #CBD5E1;
+}
+
+@media (max-width: 1023px) {
+    .flagged-main {
+        width: calc(100% - var(--sidebar-w));
+        margin-left: var(--sidebar-w);
+    }
 }
 
 .sidebar .nav {
@@ -1352,7 +1351,6 @@ body {
     border-color: rgba(148, 163, 184, .45);
 }
 
-/* Same 84px collapsed rail, icon spacing and bottom toggle as Admin. */
 body.sidebar-collapsed {
     --sidebar-w: 84px;
 }
@@ -1446,12 +1444,6 @@ body.sidebar-collapsed .sidebar .sidebar-collapse-btn span {
     }
 }
 
-
-/* ==========================================================================
-   FLAGGED SIDEBAR — EXACT ADMIN .NET / .TAGB / .CMD COLORS
-   These overrides copy the Admin Dashboard's final sidebar values.
-   Only the Flagged page stylesheet is changed.
-   ========================================================================== */
 .sidebar .net {
     background: #202F3D;
     border-color: #344555;
@@ -1517,4 +1509,113 @@ body.sidebar-collapsed .sidebar .sidebar-collapse-btn span {
     color: #7C8CA3;
     font-family: var(--mono);
     font-size: 10px;
+}
+
+/* Fix Dark Mode contrast for toggle tabs, triage buttons, focus inputs & toasts */
+[data-theme="dark"] .view-toggle-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .triage-btn.minor:not(.active),
+[data-theme="dark"] .triage-btn.moderate:not(.active),
+[data-theme="dark"] .triage-btn.severe:not(.active) {
+  background: var(--surface);
+}
+
+[data-theme="dark"] .triage-btn.minor:not(.active):hover { background: rgba(5, 150, 105, 0.16); }
+[data-theme="dark"] .triage-btn.moderate:not(.active):hover { background: rgba(217, 119, 6, 0.16); }
+[data-theme="dark"] .triage-btn.severe:not(.active):hover { background: rgba(220, 38, 38, 0.16); }
+
+[data-theme="dark"] .officer-note-input:focus {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .btn-request-photo {
+  color: var(--ink-2);
+}
+
+[data-theme="dark"] .btn-request-photo:hover {
+  color: var(--ink);
+}
+
+[data-theme="dark"] .flagged-toast {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        position: static;
+        inset: auto;
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 12px 16px;
+        overflow: visible;
+        border-right: 0;
+        border-bottom: 1px solid #263645;
+    }
+
+    .sidebar .brand {
+        margin: 0;
+    }
+
+    .sidebar .net,
+    .sidebar .cmd,
+    .sidebar-collapse-btn {
+        display: none;
+    }
+
+    .sidebar .nav {
+        flex: 1 1 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px;
+        overflow: visible;
+    }
+
+    .sidebar .nav a {
+        flex: 0 1 auto;
+        white-space: nowrap;
+    }
+
+    .sidebar .nav .end {
+        display: none;
+    }
+
+    .flagged-main {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    body.sidebar-collapsed {
+        --sidebar-w: 100%;
+    }
+
+    body.sidebar-collapsed .sidebar {
+        width: 100%;
+        padding: 12px 16px;
+    }
+
+    body.sidebar-collapsed .sidebar .brand {
+        justify-content: flex-start;
+        min-height: 0;
+        margin-bottom: 0;
+    }
+
+    body.sidebar-collapsed .sidebar .brand-text {
+        display: flex;
+    }
+
+    body.sidebar-collapsed .sidebar .nav a {
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 10px 11px;
+        font-size: 13px;
+    }
 }

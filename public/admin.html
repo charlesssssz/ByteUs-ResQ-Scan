@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ResQ-Scan – LGU Ops Command (Batangas)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="shield" viewBox="0 0 24 24">
+            <path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z" />
+            <path d="M8 12h8M12 8v8" opacity=".9" />
+        </symbol>
+        <symbol id="grid" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+        </symbol>
+        <symbol id="map" viewBox="0 0 24 24">
+            <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" />
+            <path d="M9 4v14M15 6v14" />
+        </symbol>
+        <symbol id="img" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="9" cy="10" r="2" />
+            <path d="M21 16l-5-5-9 9" />
+        </symbol>
+        <symbol id="check" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 12l3 3 5-6" />
+        </symbol>
+        <symbol id="warn" viewBox="0 0 24 24">
+            <path d="M12 3l10 18H2L12 3z" />
+            <path d="M12 10v5M12 18h.01" />
+        </symbol>
+        <symbol id="up" viewBox="0 0 24 24">
+            <path d="M7 17L17 7M9 7h8v8" />
+        </symbol>
+        <symbol id="clip" viewBox="0 0 24 24">
+            <rect x="5" y="4" width="14" height="17" rx="2" />
+            <path d="M9 4h6v3H9zM9 12h6M9 16h4" />
+        </symbol>
+        <symbol id="moon" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+        </symbol>
+        <symbol id="sun" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5" />
+            <path
+                d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+        </symbol>
+        <symbol id="camera" viewBox="0 0 24 24">
+            <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+            <circle cx="12" cy="13" r="4" />
+        </symbol>
+        <symbol id="file-text" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+        </symbol>
+        <symbol id="download" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+        </symbol>
+        <symbol id="plus" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+        </symbol>
+        <symbol id="chevron-down" viewBox="0 0 24 24">
+            <polyline points="6 9 12 15 18 9" />
+        </symbol>
+    </svg>
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="logo emblem-badge" title="ResQ-Scan Logo">
+                <img class="brand-logo" src="ResQ-Scan_Logo.png" alt="ResQ-Scan logo">
+            </div>
+            <div class="brand-text">
+                <b class="brand-title">ResQ-Scan</b>
+                <span class="brand-sub">LGU OPS • BATANGAS</span>
+            </div>
+        </div>
+
+        <div class="net">
+            <span class="l"><i class="dot"></i>Operations Network</span>
+            <span class="tagb">R-IV-A</span>
+        </div>
+
+        <nav class="nav" aria-label="Primary">
+            <a href="admin.html" class="active" aria-current="page">
+                <svg class="i"><use href="#grid" /></svg>Dashboard
+                <span class="end"><i class="ind"></i></span>
+            </a>
+            <a href="flagged.html">
+                <svg class="i"><use href="#img" /></svg>Flagged Photos
+                <span class="end"><span class="pill r" id="nav-queue-count">0</span></span>
+            </a>
+            <a href="verified.html">
+                <svg class="i"><use href="#check" /></svg>Verified Reports
+                <span class="end"><span class="pill g" id="nav-verified-rate">0%</span></span>
+            </a>
+        </nav>
+
+        <div class="cmd">
+            <div class="row"><strong>MDRRMO BATANGAS</strong><span class="on">● Online</span></div>
+            <p>Incident Command Post 1</p>
+            <small><span>ResQ Core v4.2.1</span><span>Live Sync</span></small>
+        </div>
+
+        <button class="sidebar-collapse-btn" id="sidebar-collapse-btn" type="button" aria-label="Collapse sidebar"
+            title="Collapse sidebar">
+            <span aria-hidden="true">‹</span>
+        </button>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="main">
+
+        <!-- ================= DOCKED TOP COMMAND HEADER ================= -->
+        <header class="top-command-header">
+            <div class="header-left">
+                <div class="header-breadcrumb" id="header-breadcrumb">BATANGAS PROVINCE / ALL MUNICIPALITIES &amp; CITIES</div>
+                <div class="header-headline">
+                    <h1>Damage Overview</h1>
+                </div>
+            </div>
+
+            <div class="header-tools">
+                <div class="province-scope-chip" aria-label="Map scope: Batangas Province">
+                    <svg class="i icon-pin">
+                        <use href="#map" />
+                    </svg>
+                    <span>Batangas Province</span>
+                </div>
+
+                <div class="header-vsep"></div>
+
+                <button class="btn o" id="btn-mswdo-summary" type="button" title="Barangay Relief Staging Summary">
+                    MSWDO Table
+                </button>
+                <button class="btn o" id="btn-sitrep" type="button" title="Generate Official Situation Report">
+                    <svg class="i">
+                        <use href="#file-text" />
+                    </svg>SITREP
+                </button>
+                <a class="btn-primary-command" href="user.html#report-section">
+                    <svg class="i">
+                        <use href="#plus" />
+                    </svg>Citizen Portal
+                </a>
+
+                <div class="header-vsep"></div>
+
+                <button class="btn-icon-command" id="theme-toggle" type="button" aria-label="Toggle Command Dark Mode"
+                    title="Toggle EOC Dark/Light Mode">
+                    <svg class="i icon-moon">
+                        <use href="#moon" />
+                    </svg>
+                    <svg class="i icon-sun">
+                        <use href="#sun" />
+                    </svg>
+                </button>
+
+                <div class="header-vsep"></div>
+
+                <div class="account-menu-wrap">
+                    <button class="profile-chip" id="account-menu-toggle" type="button" aria-expanded="false"
+                        aria-haspopup="true" aria-controls="account-menu">
+                        <span class="avatar-circle">AD</span>
+                        <span class="profile-details">
+                            <span class="profile-role">MDRRMO Chief</span>
+                            <span class="profile-name">Command Post 1</span>
+                        </span>
+                        <span class="account-chevron" aria-hidden="true">⌄</span>
+                    </button>
+                    <div class="account-menu" id="account-menu" hidden>
+                        <div class="account-menu-heading">Account</div>
+                        <a href="user.html" class="account-menu-item" id="users-accounts-btn">Citizen's Acc.</a>
+                    </div>
+                </div>
+            </div>
+
+        </header>
+
+        <div class="main-content">
+            <!-- Read-only dashboard summary metrics -->
+            <section class="metrics-grid" aria-label="Damage summary">
+                <article class="metric-card" data-filter="sev">
+                    <div class="metric-top">
+                        <div class="metric-k"><span class="dot-indicator red"></span><span>SEVERE</span></div>
+                        <span class="status-chip chip-red">Critical Urgency</span>
+                    </div>
+                    <div class="metric-value-row">
+                        <strong id="metric-severe-count">0</strong>
+                        <span class="trend-badge red"><svg class="i">
+                                <use href="#up" />
+                            </svg>Live total</span>
+                    </div>
+                    <p class="metric-desc">Structural collapse, life safety hazards, impassable routes.</p>
+                </article>
+
+                <article class="metric-card" data-filter="mod">
+                    <div class="metric-top">
+                        <div class="metric-k"><span class="dot-indicator amber"></span><span>MODERATE</span></div>
+                        <span class="status-chip chip-amber">Assistance Needed</span>
+                    </div>
+                    <div class="metric-value-row">
+                        <strong id="metric-moderate-count">0</strong>
+                        <span class="trend-badge amber"><svg class="i">
+                                <use href="#warn" />
+                            </svg>Live total</span>
+                    </div>
+                    <p class="metric-desc">Roof detachment, standing water, downed non-grid cables.</p>
+                </article>
+
+                <article class="metric-card" data-filter="min">
+                    <div class="metric-top">
+                        <div class="metric-k"><span class="dot-indicator green"></span><span>MINOR</span></div>
+                        <span class="status-chip chip-green">Manageable</span>
+                    </div>
+                    <div class="metric-value-row">
+                        <strong id="metric-minor-count">0</strong>
+                        <span class="trend-badge green"><svg class="i">
+                                <use href="#check" />
+                            </svg>Live total</span>
+                    </div>
+                    <p class="metric-desc">Tree branches, minor debris on shoulders, non-critical damage.</p>
+                </article>
+
+                <article class="metric-card" data-filter="aw">
+                    <div class="metric-top">
+                        <div class="metric-k"><span class="dot-indicator blue"></span><span>AWAITING VERIFICATION</span>
+                        </div>
+                        <span class="status-chip chip-blue">Action Queue</span>
+                    </div>
+                    <div class="metric-value-row">
+                        <strong id="metric-queue-count">0</strong>
+                        <span class="trend-badge blue"><svg class="i">
+                                <use href="#clip" />
+                            </svg>Needs Sign-off</span>
+                    </div>
+                    <p class="metric-desc">Reports submitted by residents and field teams for review.</p>
+                </article>
+            </section>
+
+            <!-- Workspace -->
+            <section class="work">
+                <!-- Left column -->
+                <div class="col">
+                    <div class="card" id="spatial-map-card" style="overflow:hidden">
+                        <div class="maphead">
+                            <div>
+                                <h2>Spatial Map</h2>
+                                <p>Province-wide incident locations and evacuation-center references</p>
+                            </div>
+                            <div class="ctl">
+                                <div class="tabs" role="tablist">
+                                    <button class="on" type="button" role="tab" aria-selected="true"
+                                        data-view="grid">Disaster Grid</button>
+                                    <button type="button" role="tab" aria-selected="false"
+                                        data-view="topo">Topographic</button>
+                                    <button type="button" role="tab" aria-selected="false"
+                                        data-view="sat">Satellite</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="map-overlays-bar" aria-label="GIS Map Overlays">
+                            <span class="ov-title">GIS Overlays:</span>
+                            <label class="ov-item">
+                                <input type="checkbox" id="ov-evac" checked>
+                                <span class="ov-swatch evac"></span> Evacuation-center area references
+                            </label>
+                        </div>
+
+                        <div class="map" id="map-canvas"></div>
+
+                        <div class="mapfoot">
+                            <p>Evacuation-center pins are approximate area references only. Live hazard, shelter status, and capacity data are not connected.</p>
+                            <a href="#spatial-map-card" id="fullscreen-gis" role="button">Full Screen GIS View →</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right column -->
+                <aside class="card" aria-label="AI-flagged photos">
+                    <div class="qhead">
+                        <div>
+                            <h2>AI-flagged photos</h2><span class="qcount" id="badge-queue-count">0 queue</span>
+                            <p>Prioritized by <em>urgency</em> score</p>
+                        </div>
+                        <button class="fbtn" id="filter-btn" type="button" aria-expanded="false"
+                            aria-controls="filter-panel">Filters</button>
+                    </div>
+                    <div class="filter-panel" id="filter-panel" hidden>
+                        <div class="filter-grid">
+                            <div class="filter-field">
+                                <label for="filter-severity">Severity</label>
+                                <select id="filter-severity" aria-label="Filter by Severity">
+                                    <option value="all" selected>All Severities</option>
+                                    <option value="sev">Severe</option>
+                                    <option value="mod">Moderate</option>
+                                    <option value="min">Minor</option>
+                                </select>
+                            </div>
+                            <div class="filter-field">
+                                <label for="filter-source">Source</label>
+                                <select id="filter-source" aria-label="Filter by Source">
+                                    <option value="all" selected>All Sources</option>
+                                    <option value="Field Volunteer">Field Volunteer</option>
+                                    <option value="Resident Upload">Resident Upload</option>
+                                </select>
+                            </div>
+                            <div class="filter-field">
+                                <label for="filter-status">Status</label>
+                                <select id="filter-status" aria-label="Filter by Verification Status">
+                                    <option value="all" selected>All Statuses</option>
+                                    <option value="pending">Pending Review</option>
+                                    <option value="verified">Verified</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="filter-actions">
+                            <button type="button" class="filter-reset-btn" id="filter-reset-btn">Reset Filters</button>
+                        </div>
+                    </div>
+                    <div class="filter-indicator-bar" id="filter-indicator-bar" hidden>
+                        <span id="filter-indicator-text">Filtered</span>
+                        <button type="button" id="filter-clear-btn">Clear</button>
+                    </div>
+                    <div class="list" id="incident-list">
+                    </div>
+
+                    <div class="qfoot">
+                        <span id="showing-text">Showing 0 of 0 reports</span>
+                        <a href="verified.html" id="view-queue-link">View Verified Reports →</a>
+                    </div>
+                </aside>
+            </section>
+        </div>
+    </main>
+
+    <!-- ================= MODAL: SITREP PDF PREVIEW ================= -->
+    <div class="modal-backdrop" id="modal-sitrep-preview" role="dialog" aria-modal="true" style="display:none;">
+        <div class="modal-card sitrep-card">
+            <div class="modal-head">
+                <div>
+                    <span class="badge-modal">OFFICIAL DISASTER ASSESSMENT</span>
+                    <h3>MDRRMO Situation Report (SITREP)</h3>
+                    <p class="modal-sub">Batangas Province operations • Generated: <span
+                            id="sitrep-timestamp"></span></p>
+                </div>
+                <button type="button" class="modal-close-btn" id="btn-close-sitrep-modal"
+                    aria-label="Close modal">✕</button>
+            </div>
+            <div class="modal-body sitrep-body">
+                <div class="sitrep-section">
+                    <h4>1. EXECUTIVE SUMMARY &amp; METEOROLOGICAL CONTEXT</h4>
+                    <p>Summary counts reflect reports currently loaded from the server. No live environmental telemetry is connected.</p>
+                </div>
+
+                <div class="sitrep-section">
+                    <h4>2. CURRENT DAMAGE SEVERITY BREAKDOWN</h4>
+                    <div class="sitrep-grid">
+                        <div class="s-box sev"><strong><span id="sitrep-sev-count">0</span></strong> Severe (Critical
+                            Urgency)</div>
+                        <div class="s-box mod"><strong><span id="sitrep-mod-count">0</span></strong> Moderate
+                            (Assistance Needed)</div>
+                        <div class="s-box min"><strong><span id="sitrep-min-count">0</span></strong> Minor (Manageable)
+                        </div>
+                        <div class="s-box aw"><strong><span id="sitrep-aw-count">0</span></strong> Awaiting DRRMO
+                            Verification</div>
+                    </div>
+                </div>
+
+                <div class="sitrep-section">
+                    <h4>3. HUMAN-IN-THE-LOOP VERIFICATION COMPLIANCE</h4>
+                    <p style="font-size:12px; color:var(--muted);">All AI classifications are preliminary and subject to
+                        verification by authorized DRRMO officers prior to relief resource dispatch. Verified data
+                        complements hazard simulation models (e.g. DOST-PHIVOLCS REDAS).</p>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-cancel" id="btn-cancel-sitrep">Close</button>
+                <button type="button" class="btn-primary-action" id="btn-print-sitrep">
+                    <svg class="i">
+                        <use href="#file-text" />
+                    </svg> Print / Download SITREP PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: MSWDO BARANGAY SUMMARY ================= -->
+    <div class="modal-backdrop" id="modal-mswdo-preview" role="dialog" aria-modal="true" style="display:none;">
+        <div class="modal-card mswdo-card">
+            <div class="modal-head">
+                <div>
+                    <span class="badge-modal">MSWDO RELIEF PLANNING REFERENCE</span>
+                    <h3>Barangay Damage Summary (MSWDO / DRRMO)</h3>
+                    <p class="modal-sub">Ground-truth visual damage reference for relief logistics planning (Reference
+                        only – does not automate aid distribution)</p>
+                </div>
+                <button type="button" class="modal-close-btn" id="btn-close-mswdo-modal"
+                    aria-label="Close modal">✕</button>
+            </div>
+            <div class="modal-body mswdo-body">
+                <div class="table-container">
+                    <table class="mswdo-table">
+                        <thead>
+                            <tr>
+                                <th>Barangay</th>
+                                <th>Severe</th>
+                                <th>Moderate</th>
+                                <th>Minor</th>
+                                <th>Awaiting Review</th>
+                                <th>DRRMO Status</th>
+                                <th>Planning Staging</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mswdo-table-body"></tbody>
+                    </table>
+                </div>
+                <div class="mswdo-disclaimer">
+                    <p><strong>Note for Aid Coordinators:</strong> Visual severity data complements hazard simulation
+                        models (e.g. DOST-PHIVOLCS REDAS) and serves as preliminary spatial reference for municipal
+                        relief staging.</p>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-cancel" id="btn-cancel-mswdo">Close</button>
+                <button type="button" class="btn-primary-action" id="btn-export-mswdo-csv">
+                    <svg class="i">
+                        <use href="#download" />
+                    </svg> Export CSV Summary
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Toast Feedback Container -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="evacuation-centers.js"></script>
+    <script src="time-format.js"></script>
+    <script src="admin-auth-client.js"></script>
+    <script>
+        (function () {
+            function startApp() {
+                if (window.__resqAppStarted) return;
+                window.__resqAppStarted = true;
+                var app = document.createElement('script');
+                app.src = 'admin.js';
+                app.onerror = function () {
+                    var target = document.getElementById('map-canvas');
+                    if (target) target.innerHTML = '<div class="map-load-error">The dashboard script could not be loaded. Check that admin.js is in the same folder.</div>';
+                };
+                document.body.appendChild(app);
+            }
+            function loadFallback() {
+                var fallback = document.createElement('script');
+                fallback.src = 'https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js';
+                fallback.onload = startApp;
+                fallback.onerror = function () {
+                    var target = document.getElementById('map-canvas');
+                    if (target) target.innerHTML = '<div class="map-load-error">Map library could not be loaded. Check your internet connection and refresh.</div>';
+                };
+                document.head.appendChild(fallback);
+            }
+            var primary = document.createElement('script');
+            primary.src = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.js';
+            primary.onload = startApp;
+            primary.onerror = loadFallback;
+            document.head.appendChild(primary);
+        })();
+    </script>
+</body>
+
+</html>

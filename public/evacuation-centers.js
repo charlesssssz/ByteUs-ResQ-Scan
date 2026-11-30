@@ -1,0 +1,110 @@
+window.BATANGAS_EVACUATION_CENTERS = Object.freeze([
+    {
+        id: 'dhsud-santa-teresita',
+        name: 'DHSUD evacuation center',
+        barangay: 'Calayaan',
+        municipality: 'Santa Teresita',
+        lat: 13.8663954,
+        lng: 120.9574449,
+        precision: 'Barangay-area reference',
+        reported: 'Turned over in 2022',
+        sourceLabel: 'PNA report (2022; original URL unavailable)',
+        mapUrl: 'https://www.openstreetmap.org/?mlat=13.8663954&mlon=120.9574449#map=12/13.8663954/120.9574449'
+    },
+    {
+        id: 'dhsud-alitagtag',
+        name: 'DHSUD evacuation center',
+        barangay: 'San Juan',
+        municipality: 'Alitagtag',
+        lat: 13.8570363,
+        lng: 121.0073997,
+        precision: 'Barangay-area reference',
+        reported: 'Turned over in 2022',
+        sourceLabel: 'PNA report (2022; original URL unavailable)',
+        mapUrl: 'https://www.openstreetmap.org/?mlat=13.8570363&mlon=121.0073997#map=12/13.8570363/121.0073997'
+    },
+    {
+        id: 'dhsud-mataasnakahoy',
+        name: 'DHSUD evacuation center',
+        barangay: 'Barangay II-A',
+        municipality: 'Mataasnakahoy',
+        lat: 13.9545232,
+        lng: 121.1165361,
+        precision: 'Barangay-area reference',
+        reported: 'Turned over in 2022',
+        sourceLabel: 'PNA report (2022; original URL unavailable)',
+        mapUrl: 'https://www.openstreetmap.org/?mlat=13.9545232&mlon=121.1165361#map=12/13.9545232/121.1165361'
+    },
+    {
+        id: 'dpwh-tanauan',
+        name: 'DPWH-reported evacuation center',
+        barangay: '',
+        municipality: 'Tanauan City',
+        lat: 14.0852359,
+        lng: 121.1527927,
+        precision: 'Municipality-area reference',
+        reported: 'Reported completed in 2022',
+        sourceLabel: 'PNA report (2022; original URL unavailable)',
+        mapUrl: 'https://www.openstreetmap.org/relation/5947754'
+    },
+    {
+        id: 'dpwh-san-pascual',
+        name: 'DPWH-reported evacuation center',
+        barangay: '',
+        municipality: 'San Pascual',
+        lat: 13.7878815,
+        lng: 121.0210565,
+        precision: 'Municipality-area reference',
+        reported: 'Reported completed in 2022',
+        sourceLabel: 'PNA report (2022; original URL unavailable)',
+        mapUrl: 'https://www.openstreetmap.org/?mlat=13.7878815&mlon=121.0210565#map=12/13.7878815/121.0210565'
+    },
+    {
+        id: 'dpwh-san-juan',
+        name: 'DPWH-reported evacuation center',
+        barangay: '',
+        municipality: 'San Juan',
+        lat: 13.8259866,
+        lng: 121.3964157,
+        precision: 'Municipality-area reference',
+        reported: 'Reported completed in 2022',
+        sourceLabel: 'PNA report (2022; original URL unavailable)',
+        mapUrl: 'https://www.openstreetmap.org/?mlat=13.8259866&mlon=121.3964157#map=12/13.8259866/121.3964157'
+    },
+    {
+        id: 'dpwh-santo-tomas',
+        name: 'DPWH-reported evacuation center',
+        barangay: '',
+        municipality: 'Santo Tomas City',
+        lat: 14.1078443,
+        lng: 121.1453304,
+        precision: 'Municipality-area reference',
+        reported: 'Reported completed in 2022',
+        sourceLabel: 'PNA report (2022; original URL unavailable)',
+        mapUrl: 'https://www.openstreetmap.org/relation/6295736'
+    },
+    {
+        id: 'dpwh-lobo',
+        name: 'DPWH-reported evacuation center',
+        barangay: '',
+        municipality: 'Lobo',
+        lat: 13.6474978,
+        lng: 121.2102377,
+        precision: 'Municipality-area reference',
+        reported: 'Reported completed in 2022',
+        sourceLabel: 'PNA report (2022; original URL unavailable)',
+        mapUrl: 'https://www.openstreetmap.org/?mlat=13.6474978&mlon=121.2102377#map=12/13.6474978/121.2102377'
+    },
+    {
+        id: 'dpwh-bauan',
+        name: 'DPWH-reported evacuation center',
+        barangay: '',
+        municipality: 'Bauan',
+        lat: 13.7899158,
+        lng: 121.0077783,
+        precision: 'Municipality-area reference',
+        reported: 'Reported completed in 2022',
+        sourceLabel: 'PNA report (2022; original URL unavailable)',
+        mapUrl: 'https://www.openstreetmap.org/?mlat=13.7899158&mlon=121.0077783#map=12/13.7899158/121.0077783'
+    }
+]);

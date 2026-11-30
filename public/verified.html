@@ -11,7 +11,6 @@
 
 <body>
 
-    <!-- Inline SVG icon sprite (matching admin.html) -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <symbol id="shield" viewBox="0 0 24 24">
             <path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z" />
@@ -99,15 +98,17 @@
         </div>
 
         <nav class="nav" aria-label="Primary">
-            <a href="admin.html"><svg class="i">
-                    <use href="#grid" />
-                </svg>Dashboard</a>
-            <a href="flagged.html"><svg class="i">
-                    <use href="#img" />
-                </svg>Flagged Photos<span class="end"><span class="pill r" id="nav-queue-count">23</span></span></a>
-            <a href="verified.html" class="active" aria-current="page"><svg class="i">
-                    <use href="#check" />
-                </svg>Verified Reports<span class="end"><span class="pill g" id="nav-verified-rate">94%</span></span></a>
+            <a href="admin.html">
+                <svg class="i"><use href="#grid" /></svg>Dashboard
+            </a>
+            <a href="flagged.html">
+                <svg class="i"><use href="#img" /></svg>Flagged Photos
+                <span class="end"><span class="pill r" id="nav-queue-count">0</span></span>
+            </a>
+            <a href="verified.html" class="active" aria-current="page">
+                <svg class="i"><use href="#check" /></svg>Verified Reports
+                <span class="end"><span class="pill g" id="nav-verified-rate">0%</span></span>
+            </a>
         </nav>
 
         <div class="cmd">
@@ -135,17 +136,11 @@
             </div>
 
             <div class="header-tools">
-                <!-- Location / Sector Selector -->
-                <div class="sector-dropdown-wrapper">
+                <div class="province-scope-chip" aria-label="Coverage: Batangas Province">
                     <svg class="i icon-pin">
                         <use href="#map" />
                     </svg>
-                    <select id="sector-filter" aria-label="Filter by Sector">
-                        <option value="all">All Sectors – Batangas City</option>
-                        <option value="s1">Sector 1 (Poblacion &amp; Port)</option>
-                        <option value="s2">Sector 2 (Calumpang Basin)</option>
-                        <option value="s3">Sector 3 (South Coast)</option>
-                    </select>
+                    <span>Batangas Province</span>
                 </div>
 
                 <div class="header-vsep"></div>
@@ -180,6 +175,7 @@
                     </div>
                 </div>
             </div>
+
         </header>
 
         <div class="main-content">
@@ -191,10 +187,10 @@
                         <span class="status-chip chip-red">Priority Dispatch</span>
                     </div>
                     <div class="metric-value-row">
-                        <strong id="v-metric-sev">21</strong>
+                        <strong id="v-metric-sev">0</strong>
                         <span class="trend-badge red"><svg class="i">
                                 <use href="#up" />
-                            </svg>Confirmed Critical</span>
+                            </svg>Live total</span>
                     </div>
                     <p class="metric-desc">Validated structural failures, downed lines, and impassable routes.</p>
                 </article>
@@ -205,10 +201,10 @@
                         <span class="status-chip chip-amber">Staged Response</span>
                     </div>
                     <div class="metric-value-row">
-                        <strong id="v-metric-mod">15</strong>
+                        <strong id="v-metric-mod">0</strong>
                         <span class="trend-badge amber"><svg class="i">
                                 <use href="#warn" />
-                            </svg>Clearing Active</span>
+                            </svg>Live total</span>
                     </div>
                     <p class="metric-desc">Confirmed roof damage, localized flooding, and partial obstructions.</p>
                 </article>
@@ -219,10 +215,10 @@
                         <span class="status-chip chip-green">Logged &amp; Cleared</span>
                     </div>
                     <div class="metric-value-row">
-                        <strong id="v-metric-min">7</strong>
+                        <strong id="v-metric-min">0</strong>
                         <span class="trend-badge green"><svg class="i">
                                 <use href="#check" />
-                            </svg>Barangay Crew</span>
+                            </svg>Live total</span>
                     </div>
                     <p class="metric-desc">Minor shoulder debris and non-hazardous wind damage signed off.</p>
                 </article>
@@ -233,10 +229,10 @@
                         <span class="status-chip chip-blue">Audit Ready</span>
                     </div>
                     <div class="metric-value-row">
-                        <strong id="v-metric-total">43</strong>
+                        <strong id="v-metric-total">0</strong>
                         <span class="trend-badge blue"><svg class="i">
                                 <use href="#clip" />
-                            </svg>94% AI Match</span>
+                            </svg>Live total</span>
                     </div>
                     <p class="metric-desc">Officer-validated records ready for SITREP and MSWDO relief staging.</p>
                 </article>
@@ -246,7 +242,7 @@
             <section class="card verified-ledger-card" aria-label="Verified incident reports log">
                 <div class="ledger-head">
                     <div class="ledger-title-group">
-                        <h2>Officer-Validated Damage Log <span class="qcount" id="ledger-count-label">Showing 8 of 43 records</span></h2>
+                        <h2>Officer-Validated Damage Log <span class="qcount" id="ledger-count-label">Showing 0 of 0 records</span></h2>
                         <p>Human-in-the-loop sign-offs by authorized MDRRMO duty officers</p>
                     </div>
 
@@ -269,7 +265,7 @@
 
                     <div class="filter-controls">
                         <div class="tabs" role="tablist" aria-label="Filter by verified severity">
-                            <button class="on" type="button" role="tab" aria-selected="true" data-sev="all">All (8)</button>
+                            <button class="on" type="button" role="tab" aria-selected="true" data-sev="all">All (0)</button>
                             <button type="button" role="tab" aria-selected="false" data-sev="sev">Severe</button>
                             <button type="button" role="tab" aria-selected="false" data-sev="mod">Moderate</button>
                             <button type="button" role="tab" aria-selected="false" data-sev="min">Minor</button>
@@ -290,7 +286,7 @@
                             <tr>
                                 <th>Report ID</th>
                                 <th>Evidence &amp; Incident</th>
-                                <th>Barangay / Sector</th>
+                                <th>Barangay / Municipality</th>
                                 <th>Verified Severity</th>
                                 <th>AI vs. Officer Review</th>
                                 <th>Verified By</th>
@@ -305,13 +301,13 @@
                 </div>
 
                 <div class="empty-ledger-state" id="empty-ledger-state" hidden>
-                    <p><strong>No verified reports match your current filters.</strong></p>
-                    <p>Try clearing the search query or switching back to all severity levels.</p>
+                    <p><strong>No verified reports yet.</strong></p>
+                        <p>Reports will appear here after an admin verifies them.</p>
                     <button type="button" class="btn o" id="btn-reset-filters">Reset Filters</button>
                 </div>
 
                 <div class="qfoot">
-                    <span id="ledger-footer-summary">All listed records have completed DRRMO officer verification.</span>
+                    <span id="ledger-footer-summary">Verified report counts are based on records currently loaded from the server.</span>
                     <a href="admin.html">← Return to Command Overview</a>
                 </div>
             </section>
@@ -324,46 +320,53 @@
         <div class="modal-card">
             <div class="modal-head">
                 <div>
-                    <span class="badge-modal" id="detail-report-id">RPT-2026-0841</span>
+                    <span class="badge-modal" id="detail-report-id">#RPT-0000</span>
                     <h3 id="detail-modal-title">Incident Verification Record</h3>
-                    <p class="modal-sub" id="detail-subtitle">Brgy. Alangilan • Sector 3</p>
+                    <p class="modal-sub" id="detail-subtitle">—</p>
+                    <p class="detail-location" id="detail-location">Location and coordinates unavailable</p>
                 </div>
                 <button class="modal-close-btn" id="btn-close-detail" aria-label="Close modal">✕</button>
             </div>
 
             <div class="modal-body">
                 <div class="detail-preview-banner">
-                    <div class="detail-thumb-box" id="detail-thumb-label">COLLAPSE</div>
+                    <div class="detail-thumb-box" id="detail-thumb-label">No evidence photo</div>
                     <div class="detail-meta-stack">
                         <div class="detail-badges-row" id="detail-badges"></div>
-                        <h4 class="detail-incident-title" id="detail-incident-title">Bridge approach collapsed</h4>
-                        <p class="detail-incident-desc" id="detail-incident-desc">Critical access route impassable.</p>
+                        <h4 class="detail-incident-title" id="detail-incident-title">—</h4>
+                        <p class="detail-incident-desc" id="detail-incident-desc">—</p>
                     </div>
                 </div>
+
+                <section class="verified-evidence-panel" id="detail-evidence-panel" aria-label="Submitted evidence photograph">
+                    <h4>Submitted Evidence Photograph</h4>
+                    <img id="detail-evidence-photo" alt="Verified report evidence photograph" hidden>
+                    <p id="detail-evidence-empty">No evidence photograph was uploaded for this report.</p>
+                </section>
 
                 <div class="detail-audit-grid">
                     <div class="audit-cell">
                         <span class="audit-label">SOURCE SUBMISSION</span>
-                        <strong id="detail-source">Field Volunteer</strong>
+                        <strong id="detail-source">—</strong>
                     </div>
                     <div class="audit-cell">
                         <span class="audit-label">INITIAL AI PREDICTION</span>
-                        <strong id="detail-ai-pred">Severe (97% confidence)</strong>
+                        <strong id="detail-ai-pred">Not recorded</strong>
                     </div>
                     <div class="audit-cell">
                         <span class="audit-label">OFFICER DECISION</span>
-                        <strong id="detail-decision">Confirmed by DRRMO</strong>
+                        <strong id="detail-decision">Not recorded</strong>
                     </div>
                     <div class="audit-cell">
                         <span class="audit-label">VALIDATED BY &amp; TIME</span>
-                        <strong id="detail-officer-time">Duty Officer M. Reyes • 10:42 AM</strong>
+                        <strong id="detail-officer-time">—</strong>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="detail-officer-notes">DRRMO Operational Remarks</label>
                     <div class="mswdo-disclaimer" id="detail-officer-notes">
-                        Barricades requested from City Engineering Office. Rerouting emergency vehicles via Diversion Road.
+                        —
                     </div>
                 </div>
             </div>
@@ -384,7 +387,7 @@
                 <div>
                     <span class="badge-modal">OFFICIAL DISASTER ASSESSMENT</span>
                     <h3>Verified Damage Summary (SITREP Extract)</h3>
-                    <p class="modal-sub">Batangas City Incident Command Post 1 • Generated: <span id="sitrep-timestamp"></span></p>
+                    <p class="modal-sub">Batangas Province operations • Generated: <span id="sitrep-timestamp"></span></p>
                 </div>
                 <button class="modal-close-btn" id="btn-close-sitrep" aria-label="Close modal">✕</button>
             </div>
@@ -392,10 +395,10 @@
                 <div class="sitrep-section">
                     <h4>1. VERIFIED DAMAGE BREAKDOWN</h4>
                     <div class="sitrep-grid">
-                        <div class="s-box sev"><strong>21</strong> Verified Severe</div>
-                        <div class="s-box mod"><strong>15</strong> Verified Moderate</div>
-                        <div class="s-box min"><strong>7</strong> Verified Minor</div>
-                        <div class="s-box aw"><strong>43</strong> Total Signed-Off</div>
+                        <div class="s-box sev"><strong id="sitrep-sev-count">0</strong> Verified Severe</div>
+                        <div class="s-box mod"><strong id="sitrep-mod-count">0</strong> Verified Moderate</div>
+                        <div class="s-box min"><strong id="sitrep-min-count">0</strong> Verified Minor</div>
+                        <div class="s-box aw"><strong id="sitrep-total-count">0</strong> Total Signed-Off</div>
                     </div>
                 </div>
                 <div class="sitrep-section">
@@ -412,9 +415,9 @@
         </div>
     </div>
 
-    <!-- Floating Toast Feedback Container -->
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
+    <script src="time-format.js"></script>
     <script src="verified.js"></script>
 </body>
 

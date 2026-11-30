@@ -4,15 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ResQ-Scan - Citizen &amp; Community Disaster Portal (Batangas City)</title>
-    <!-- Same MapLibre engine and basemap style as the Admin Dashboard -->
+    <title>ResQ-Scan - Batangas Province Citizen &amp; Community Disaster Portal</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.css">
     <link rel="stylesheet" href="user.css">
 </head>
 
 <body>
 
-    <!-- Inline SVG sprite for clean icons (zero emojis) -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <symbol id="shield" viewBox="0 0 24 24">
             <path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z" />
@@ -123,6 +121,10 @@
 
             <!-- Quick Navigation Tabs -->
             <nav class="user-nav" aria-label="Citizen Navigation">
+                <a href="#report-section" class="nav-item active">Report Damage</a>
+                <a href="#map-card" class="nav-item">Hazard Map</a>
+                <a href="#shelters-section" class="nav-item">Shelters</a>
+                <a href="#my-reports-section" class="nav-item">My Reports <span class="badge-count" id="my-reports-count">0</span></a>
             </nav>
 
             <!-- Action Controls -->
@@ -160,7 +162,7 @@
                     <div class="user-avatar">BC</div>
                     <div class="user-info">
                         <span class="user-role">Resident Portal</span>
-                        <span class="user-name">Batangas City</span>
+                        <span class="user-name">Batangas Province</span>
                     </div>
                 </div>
             </div>
@@ -168,6 +170,10 @@
 
         <!-- Mobile Quick Jump Bar (visible on tablet/mobile) -->
         <div class="mobile-quick-nav" aria-label="Mobile Section Jump">
+            <a href="#report-section" class="mnav-link active">Report</a>
+            <a href="#map-card" class="mnav-link">Map</a>
+            <a href="#shelters-section" class="mnav-link">Shelters</a>
+            <a href="#my-reports-section" class="mnav-link">My Reports</a>
         </div>
     </header>
 
@@ -181,9 +187,9 @@
                         <use href="#warn" />
                     </svg></div>
                 <div class="card-info">
-                    <span class="info-label">Calumpang River Sensor</span>
-                    <strong class="info-val warning">4.8m</strong>
-                    <span class="info-sub">Warning Stage - Rising 0.1m/hr</span>
+                    <span class="info-label">Live Hazard Sensors</span>
+                    <strong class="info-val warning">Unavailable</strong>
+                    <span class="info-sub">Live river sensor data is not connected.</span>
                 </div>
             </div>
 
@@ -192,9 +198,9 @@
                         <use href="#home" />
                     </svg></div>
                 <div class="card-info">
-                    <span class="info-label">Designated Shelters</span>
-                    <strong class="info-val">3 Open</strong>
-                    <span class="info-sub">1,420 / 4,900 Capacity Used</span>
+                    <span class="info-label">Evacuation Centers</span>
+                    <strong class="info-val">9 listed</strong>
+                    <span class="info-sub">No live status or capacity data.</span>
                 </div>
             </div>
 
@@ -204,8 +210,8 @@
                     </svg></div>
                 <div class="card-info">
                     <span class="info-label">Cleared Access Routes</span>
-                    <strong class="info-val safe">94%</strong>
-                    <span class="info-sub">Poblacion Arterials Passable</span>
+                    <strong class="info-val safe">—</strong>
+                    <span class="info-sub">Live route status is not connected.</span>
                 </div>
             </div>
 
@@ -243,6 +249,18 @@
                     </div>
 
                     <form id="citizen-report-form" class="intake-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="user-name">Your Name</label>
+                                <input type="text" id="user-name" name="user_name" class="form-input"
+                                    autocomplete="name" maxlength="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="user-email">Email for Verification Updates</label>
+                                <input type="email" id="user-email" name="email" class="form-input"
+                                    autocomplete="email" maxlength="254" required>
+                            </div>
+                        </div>
                         <!-- Reporter Role Selector -->
                         <div class="form-group">
                             <label class="form-label">Reporter Designation</label>
@@ -268,17 +286,10 @@
                             </div>
                         </div>
 
-                        <!-- Location Cascade: District > City / Municipality > Barangay -->
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label class="form-label" for="user-district">District (Batangas)</label>
-                                <select id="user-district" aria-label="District" required></select>
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label" for="user-municipality">City / Municipality</label>
-                                <select id="user-municipality" aria-label="City or Municipality" required></select>
-                            </div>
+                        <!-- Province-wide location selection -->
+                        <div class="form-group">
+                            <label class="form-label" for="user-municipality">City / Municipality</label>
+                            <select id="user-municipality" aria-label="City or Municipality" required></select>
                         </div>
 
                         <div class="form-group">
@@ -286,9 +297,19 @@
                             <select id="user-barangay" aria-label="Barangay Location" required></select>
                         </div>
 
+                        <div class="report-location-picker">
+                            <span class="form-label">Exact Incident Pin</span>
+                            <p id="report-location-status" aria-live="polite">If you have not chosen a pin, your current location will be requested on submit. Allow browser location access, or choose the incident point on the map.</p>
+                            <div class="report-location-actions">
+                                <button type="button" class="btn-secondary" id="btn-use-current-location">Use my current location</button>
+                                <button type="button" class="btn-secondary" id="btn-pick-report-location">Choose exact point on map</button>
+                            </div>
+                        </div>
+
                         <div class="form-group">
                             <label class="form-label" for="user-category">Observed Damage Feature</label>
                             <select id="user-category" aria-label="Observed Damage Feature" required>
+                                <option value="" disabled selected>Select observed damage feature</option>
                                 <option value="ROOF OFF">Roof Detachment / Wind Damage</option>
                                 <option value="COLLAPSE">Structural Failure / Wall Collapse</option>
                                 <option value="WATER">Water Inundation / Flash Flood</option>
@@ -306,6 +327,7 @@
                                 <option value="COMMS">Communication Tower / Network Damage</option>
                                 <option value="PUBLIC FACILITY">Damaged Public Facility / Evacuation Center</option>
                                 <option value="HAZMAT">Fuel / Gas Leak / Chemical Spill</option>
+                                <option value="UNCLASSIFIED">Unable to classify / not disaster-related</option>
                             </select>
                         </div>
 
@@ -319,7 +341,7 @@
 
                         <!-- Photo Upload Dropzone -->
                         <div class="form-group">
-                            <label class="form-label">Damage Photograph (Auto-Classified by Gemini AI)</label>
+                            <label class="form-label">Damage Photograph (AI-assisted preliminary classification)</label>
                             <div class="upload-dropzone" id="user-dropzone">
                                 <input type="file" id="user-photo-file" accept="image/jpeg,image/png,image/webp"
                                     class="dropzone-file-input">
@@ -331,8 +353,8 @@
                                     </div>
                                     <p class="upload-text"><strong>Click to browse photo</strong> or drag and drop file
                                         here</p>
-                                    <small class="upload-hint">Gemini classifies immediately upon upload (JPG, PNG, WEBP
-                                        • Max 5MB)</small>
+                                    <small class="upload-hint">Evidence photo required • AI suggestions need human review
+                                        (JPG, PNG, WEBP • Max 5MB)</small>
                                 </div>
                                 <div class="photo-preview-container" id="user-photo-preview-wrap" style="display:none;">
                                     <img id="user-photo-preview-img" src="" alt="Damage Preview">
@@ -341,7 +363,7 @@
                                             <span class="ai-category-badge" id="user-ai-category-badge">ROOF OFF</span>
                                             <span class="ai-severity-badge" id="user-ai-severity-badge">Severe</span>
                                             <span class="ai-conf-badge">AI Confidence: <strong
-                                                    id="user-ai-conf-val">89%</strong></span>
+                                                    id="user-ai-conf-val">—</strong></span>
                                         </div>
                                         <p class="ai-summary-text" id="user-ai-summary-text">Gemini Vision classified
                                             visible damage features.</p>
@@ -400,8 +422,8 @@
                 <section class="card" id="map-card" style="overflow:hidden">
                     <div class="maphead">
                         <div>
-                            <h2>Batangas City Community Safety &amp; Hazard Map</h2>
-                            <span class="maptag" id="user-map-sector-tag">Sector 3 River Basin &amp; Coastal Zone</span>
+                            <h2>Batangas Province Community Safety Map</h2>
+                            <span class="maptag">Province-wide</span>
                             <p>Real-time community hazards, evacuation shelters, and river flood risk zone</p>
                         </div>
                         <div class="map-controls">
@@ -419,16 +441,12 @@
                     <div class="map-overlays-bar">
                         <span class="ov-title">GIS Layers:</span>
                         <label class="ov-item">
-                            <input type="checkbox" id="user-ov-flood" checked>
-                            <span class="ov-swatch flood"></span> Flood Inundation Basin
-                        </label>
-                        <label class="ov-item">
                             <input type="checkbox" id="user-ov-evac" checked>
-                            <span class="ov-swatch evac"></span> Evacuation Shelters &amp; Routes
+                            <span class="ov-swatch evac"></span> Evacuation-center area references
                         </label>
                         <label class="ov-item">
                             <input type="checkbox" id="user-ov-incidents" checked>
-                            <span class="ov-swatch incidents"></span> Verified Geotags
+                            <span class="ov-swatch incidents"></span> Submitted report pins
                         </label>
                     </div>
 
@@ -440,15 +458,13 @@
                             <span><i style="background:#D92D20"></i>Severe Damage</span>
                             <span><i style="background:#E07B00"></i>Moderate Damage</span>
                             <span><i style="background:#138A5B"></i>Minor Damage</span>
-                            <span><i style="background:#2563EB"></i>Flood Risk Basin</span>
-                            <span><i style="background:#059669"></i>Evacuation Shelter</span>
+                            <span><i style="background:#059669"></i>Evacuation-center area reference</span>
                         </div>
                     </div>
 
                     <div class="mapfoot">
-                        <p><i class="dot"
-                                style="display:inline-block;width:7px;height:7px;margin-right:6px"></i>Calumpang River
-                            Sensor: <b>4.8m Warning Stage</b><span class="sep">-</span>Safe Routes Active</p>
+                        <p>Map pins for evacuation centers are approximate area references, not building locations or live availability.</p>
+                        <p class="map-pick-help" id="user-map-pick-help" aria-live="polite">If no pin is selected, your current location will be requested on submit; you can also choose the exact point on the map.</p>
                         <a href="#" id="user-fullscreen-gis">Full Screen GIS View</a>
                     </div>
                 </section>
@@ -468,11 +484,10 @@
                         </div>
                         <div>
                             <h3>Emergency Rescue Assistance</h3>
-                            <p class="sos-sub">Direct CDRRMO Priority Line</p>
+                            <p class="sos-sub">Province-wide emergency alert form</p>
                         </div>
                     </div>
-                    <p class="sos-desc">If you or your family are trapped by floodwaters or need urgent medical
-                        response, dispatch an immediate emergency alert to CDRRMO Batangas.</p>
+                    <p class="sos-desc">If you need urgent assistance, provide your municipality, barangay, and a clear landmark. For immediate life-threatening emergencies, call 911 or your local MDRRMO.</p>
                     <button type="button" class="btn-sos-large" id="btn-sidebar-sos">
                         <svg class="i">
                             <use href="#life-buoy" />
@@ -480,7 +495,7 @@
                         <span>Request Emergency SOS</span>
                     </button>
                     <div class="hotline-quick">
-                        <span>Direct Lines:</span>
+                        <span>Emergency hotline:</span>
                         <a href="tel:911" class="hotline-pill"><b>911</b></a>
                         <a href="tel:0437239350" class="hotline-pill"><b>(043) 723-9350</b></a>
                     </div>
@@ -505,75 +520,12 @@
                 <div class="card" id="shelters-section">
                     <div class="widget-head">
                         <div>
-                            <h3>Evacuation Shelters (Batangas City)</h3>
-                            <p>Designated open shelters and capacities</p>
+                            <h3>Evacuation Centers Across Batangas Province</h3>
+                            <p>Facilities reported in 2022; exact venues and current availability must be confirmed locally.</p>
                         </div>
                     </div>
 
-                    <div class="shelter-list">
-                        <article class="shelter-item">
-                            <div class="shelter-top">
-                                <b>Batangas City Sports Coliseum</b>
-                                <span class="shelter-status open">OPEN</span>
-                            </div>
-                            <p class="shelter-loc">Brgy. Bolbok - 1.2 km distance</p>
-                            <div class="capacity-bar-wrap">
-                                <div class="capacity-bar-fill" style="width: 85%;"></div>
-                            </div>
-                            <div class="shelter-meta">
-                                <span>Capacity: <b>2,125 / 2,500</b> (85%)</span>
-                                <button type="button" class="btn-view-route" data-coords="13.7540,121.0620"
-                                    data-name="Batangas City Sports Coliseum">
-                                    <span>View Route</span>
-                                    <svg class="i">
-                                        <use href="#arrow-right" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </article>
-
-                        <article class="shelter-item">
-                            <div class="shelter-top">
-                                <b>BatStateU Pablo Borbon Gymnasium</b>
-                                <span class="shelter-status open">OPEN</span>
-                            </div>
-                            <p class="shelter-loc">Rizal Avenue, Poblacion - 2.4 km distance</p>
-                            <div class="capacity-bar-wrap">
-                                <div class="capacity-bar-fill" style="width: 40%;"></div>
-                            </div>
-                            <div class="shelter-meta">
-                                <span>Capacity: <b>720 / 1,800</b> (40%)</span>
-                                <button type="button" class="btn-view-route" data-coords="13.7680,121.0520"
-                                    data-name="BatStateU Pablo Borbon Gymnasium">
-                                    <span>View Route</span>
-                                    <svg class="i">
-                                        <use href="#arrow-right" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </article>
-
-                        <article class="shelter-item">
-                            <div class="shelter-top">
-                                <b>Alangilan Central Evacuation Facility</b>
-                                <span class="shelter-status open">OPEN</span>
-                            </div>
-                            <p class="shelter-loc">Brgy. Alangilan - 3.1 km distance</p>
-                            <div class="capacity-bar-wrap">
-                                <div class="capacity-bar-fill" style="width: 46%;"></div>
-                            </div>
-                            <div class="shelter-meta">
-                                <span>Capacity: <b>280 / 600</b> (46%)</span>
-                                <button type="button" class="btn-view-route" data-coords="13.7650,121.0700"
-                                    data-name="Alangilan Central Evacuation Facility">
-                                    <span>View Route</span>
-                                    <svg class="i">
-                                        <use href="#arrow-right" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </article>
-                    </div>
+                    <div class="shelter-list" id="evacuation-center-list"></div>
                 </div>
 
                 <!-- 4. OFFICIAL EMERGENCY HOTLINES DIRECTORY -->
@@ -581,7 +533,7 @@
                     <div class="widget-head">
                         <div>
                             <h3>Emergency Directory</h3>
-                            <p>MDRRMO &amp; Emergency Responders</p>
+                            <p>Listed contacts include Batangas City-specific services; confirm local contacts elsewhere in the province.</p>
                         </div>
                     </div>
                     <ul class="hotline-list">
@@ -851,8 +803,8 @@
                 </div>
                 <div>
                     <span class="badge-sos">DIRECT CDRRMO EMERGENCY LINE</span>
-                    <h3 id="sos-modal-title">Request Emergency SOS Dispatch</h3>
-                    <p class="modal-sub">Direct transmission to MDRRMO Incident Command Post 1</p>
+                    <h3 id="sos-modal-title">Submit Emergency SOS Alert</h3>
+                    <p class="modal-sub">Batangas Province emergency alert form</p>
                 </div>
                 <button type="button" class="modal-close-btn" id="btn-close-sos" aria-label="Close modal">
                     <svg class="i">
@@ -885,15 +837,13 @@
 
                 <div class="form-row">
                     <div class="form-group">
+                        <label class="form-label" for="sos-municipality">City / Municipality</label>
+                        <select id="sos-municipality" aria-label="Select city or municipality" required></select>
+                    </div>
+                    <div class="form-group">
                         <label class="form-label" for="sos-barangay">Barangay</label>
                         <select id="sos-barangay" aria-label="Select Barangay" required>
-                            <option value="Brgy. Malitam">Brgy. Malitam</option>
-                            <option value="Brgy. Alangilan">Brgy. Alangilan</option>
-                            <option value="Brgy. Sta. Clara">Brgy. Sta. Clara</option>
-                            <option value="Brgy. Kumintang">Brgy. Kumintang</option>
-                            <option value="Brgy. Libjo">Brgy. Libjo</option>
-                            <option value="Brgy. Cuta">Brgy. Cuta</option>
-                            <option value="Brgy. Wawa">Brgy. Wawa</option>
+                            <option value="">Select a city / municipality first</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -913,6 +863,14 @@
                         placeholder="e.g. #42 Riverside St., near chapel; blue roof" required>
                 </div>
 
+                <div class="report-location-picker">
+                    <span class="form-label">Optional exact map pin</span>
+                    <p id="sos-location-status" aria-live="polite">Attach your current location to place an accurate map pin. Without it, the alert will use your selected municipality, barangay, and landmark.</p>
+                    <div class="report-location-actions">
+                        <button type="button" class="btn-secondary" id="btn-use-sos-location">Attach my current location</button>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label class="form-label" for="sos-contact">Contact Phone Number</label>
                     <input type="tel" id="sos-contact" class="form-input" placeholder="e.g. 0917-123-4567" required>
@@ -922,8 +880,7 @@
                     <svg class="i">
                         <use href="#warn" />
                     </svg>
-                    <p><b>Priority Notice:</b> This alert is routed directly to the CDRRMO Batangas Rescue Dispatch
-                        Desk. Please use only for urgent assistance.</p>
+                    <p><b>Priority Notice:</b> This alert appears on the ResQ-Scan command dashboard; it does not replace calling 911 or your local MDRRMO.</p>
                 </div>
 
                 <div class="modal-foot">
@@ -957,16 +914,16 @@
                 </button>
             </div>
             <div class="modal-body" id="detail-modal-body">
-                <!-- Populated dynamically via user.js -->
             </div>
         </div>
     </div>
 
-    <!-- Floating Toast Feedback Container -->
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
     <!-- MapLibre GL JS -->
     <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+    <script src="evacuation-centers.js"></script>
+    <script src="time-format.js"></script>
     <script src="user.js"></script>
 </body>
 

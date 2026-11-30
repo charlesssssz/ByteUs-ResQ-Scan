@@ -1,5 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Theme persistence & toggle (matched to admin.js / verified.js)
+    const API_BASE = window.RESQ_API_BASE || 'http://localhost:5000/api';
+    const SERVER_BASE = API_BASE.replace(/\/api\/?$/, '');
+
     const themeToggleBtn = document.getElementById('theme-toggle');
     const savedTheme = localStorage.getItem('resq_theme') || 'light';
 
@@ -23,7 +25,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Account menu dropdown
     const accountToggle = document.getElementById('account-menu-toggle');
     const accountMenu = document.getElementById('account-menu');
 
@@ -62,43 +63,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-
-    // =========================================================================
     // 1. DATASET OF FLAGGED REPORTS & USER PROFILE LOCATION INTEGRATION
-    // =========================================================================
-    const defaultUserProfiles = {
-        'usr-patrol-1': {
-            id: 'usr-patrol-1',
-            name: 'Field Volunteer (Brgy. Patrol)',
-            district: '5th District',
-            municipality: 'Batangas City',
-            barangay: 'Brgy. Alangilan'
-        },
-        'usr-santos-2': {
-            id: 'usr-santos-2',
-            name: 'Field Volunteer (Officer Santos)',
-            district: '5th District',
-            municipality: 'Batangas City',
-            barangay: 'Brgy. Sta. Clara'
-        },
-        'usr-batangas-3': {
-            id: 'usr-batangas-3',
-            name: 'Community Resident (M. Batangas)',
-            district: '5th District',
-            municipality: 'Batangas City',
-            barangay: 'Brgy. Kumintang Ilaya'
-        },
-        'usr-ramos-4': {
-            id: 'usr-ramos-4',
-            name: 'Community Resident (J. Ramos)',
-            district: '5th District',
-            municipality: 'Batangas City',
-            barangay: 'Brgy. Libjo'
-        }
-    };
 
     function loadUserProfileIndex() {
-        const byId = { ...defaultUserProfiles };
+        const byId = {};
         const byName = {};
         Object.values(byId).forEach(profile => {
             if (profile && profile.name) byName[profile.name] = profile;
@@ -163,139 +131,36 @@ document.addEventListener('DOMContentLoaded', () => {
         const source = profile || fallbackReport || {};
         const barangay = cleanLocationPart(source.barangay ?? source.Barangay ?? source.brgy);
         const municipality = cleanLocationPart(source.municipality ?? source.Municipality ?? source.city);
-        const district = cleanLocationPart(source.district ?? source.District);
-
-        const parts = [barangay, municipality, district].filter(Boolean);
+        const parts = [barangay, municipality].filter(Boolean);
         return {
             hasLocation: parts.length > 0,
             text: parts.length > 0 ? parts.join(', ') : 'Location unavailable'
         };
     }
 
-    const flaggedReports = [
-        {
-            id: 'inc-1',
-            reportId: '#INC-1092',
-            userId: 'usr-patrol-1',
-            brgy: 'Brgy. Alangilan',
-            location: 'Rizal Avenue, near BatStateU; secondary route blocked',
-            reporter: 'Field Volunteer (Brgy. Patrol)',
-            submitted: 'Nov 21, 2026 • 14:10',
-            score: '89%',
-            severity: 'sev',
-            hazardType: 'COLLAPSE',
-            coords: [13.7650, 121.0700],
-            bounds: [
-                [13.7605, 121.0635],
-                [13.7695, 121.0765]
-            ],
-            notes: '',
-            verified: false,
-            photoSvg: `
-                <svg viewBox="0 0 600 400" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="600" height="400" fill="#1E293B"/>
-                    <rect x="120" y="80" width="360" height="240" fill="#334155" rx="4"/>
-                    <!-- Road & collapsed bridge structure illustration -->
-                    <polygon points="120,320 280,240 320,240 480,320" fill="#475569"/>
-                    <path d="M 270 240 L 290 270 L 310 245 L 330 280" stroke="#0F172A" stroke-width="6" fill="none"/>
-                    <!-- Water runoff -->
-                    <path d="M 0 350 Q 300 320 600 350 L 600 400 L 0 400 Z" fill="#2563EB" opacity="0.65"/>
-                    <text x="300" y="50" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="600" font-family="sans-serif">DRONE RECONNAISSANCE - SECTOR 3 ALANGILAN</text>
-                </svg>
-            `
-        },
-        {
-            id: 'inc-2',
-            reportId: '#INC-1093',
-            userId: 'usr-santos-2',
-            brgy: 'Brgy. Sta. Clara',
-            location: 'Port Access Road, near Terminal 2 passenger shed',
-            reporter: 'Field Volunteer (Officer Santos)',
-            submitted: 'Nov 21, 2026 • 13:58',
-            score: '87%',
-            severity: 'sev',
-            hazardType: 'ROOF OFF',
-            coords: [13.7510, 121.0480],
-            bounds: [
-                [13.7460, 121.0420],
-                [13.7560, 121.0540]
-            ],
-            notes: '',
-            verified: false,
-            photoSvg: `
-                <svg viewBox="0 0 600 400" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="600" height="400" fill="#1E293B"/>
-                    <polygon points="150,220 300,100 450,220" fill="#475569" stroke="#94A3B8" stroke-width="3"/>
-                    <path d="M 280 120 L 380 70 L 420 110" fill="#64748B" stroke="#EF4444" stroke-width="2"/>
-                    <text x="300" y="50" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="600" font-family="sans-serif">PORT WAREHOUSE WIND DETACHMENT</text>
-                </svg>
-            `
-        },
-        {
-            id: 'inc-3',
-            reportId: '#INC-1094',
-            userId: 'usr-batangas-3',
-            brgy: 'Brgy. Kumintang Ilaya',
-            location: 'Bridge approach near national highway culvert',
-            reporter: 'Community Resident (M. Batangas)',
-            submitted: 'Nov 21, 2026 • 13:45',
-            score: '67%',
-            severity: 'mod',
-            hazardType: 'WATER',
-            coords: [13.7550, 121.0300],
-            bounds: [
-                [13.7500, 121.0240],
-                [13.7600, 121.0360]
-            ],
-            notes: '',
-            verified: false,
-            photoSvg: `
-                <svg viewBox="0 0 600 400" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="600" height="400" fill="#1E293B"/>
-                    <rect x="0" y="240" width="600" height="160" fill="#1D4ED8" opacity="0.75"/>
-                    <rect x="180" y="160" width="240" height="90" fill="#475569" rx="4"/>
-                    <text x="300" y="50" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="600" font-family="sans-serif">WAIST-DEEP WATER RUNOFF</text>
-                </svg>
-            `
-        },
-        {
-            id: 'inc-4',
-            reportId: '#INC-1095',
-            userId: 'usr-ramos-4',
-            brgy: 'Brgy. Libjo',
-            location: 'Bypass road shoulder, near barangay outpost',
-            reporter: 'Community Resident (J. Ramos)',
-            submitted: 'Nov 21, 2026 • 13:22',
-            score: '49%',
-            severity: 'min',
-            hazardType: 'DEBRIS',
-            coords: [13.7380, 121.0650],
-            bounds: [
-                [13.7330, 121.0590],
-                [13.7430, 121.0710]
-            ],
-            notes: '',
-            verified: false,
-            photoSvg: `
-                <svg viewBox="0 0 600 400" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="600" height="400" fill="#1E293B"/>
-                    <path d="M 220 280 Q 280 200 360 270" stroke="#15803D" stroke-width="12" fill="none"/>
-                    <text x="300" y="50" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="600" font-family="sans-serif">FALLEN TREE LIMBS ON SHOULDER</text>
-                </svg>
-            `
-        }
-    ];
+    const flaggedReports = [];
 
-    // =========================================================================
     // 2. STATE & URL QUERY PARSER
-    // =========================================================================
-    const urlParams = new URLSearchParams(window.location.search);
-    let currentIncidentId = urlParams.get('id') || 'inc-1';
-    let currentIndex = flaggedReports.findIndex(r => r.id === currentIncidentId);
-    if (currentIndex === -1) currentIndex = 0;
 
-    let currentReport = flaggedReports[currentIndex];
-    let selectedDecision = currentReport.severity;
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentIncidentId = urlParams.get('id');
+    let currentIndex = flaggedReports.findIndex(r => r.id === currentIncidentId);
+    if (currentIndex === -1) currentIndex = -1;
+
+    let currentReport = currentIndex >= 0 ? flaggedReports[currentIndex] : null;
+    let selectedDecision = currentReport ? currentReport.severity : 'mod';
+    let reportLoadError = '';
+    const navQueueCount = document.getElementById('nav-queue-count');
+    const navVerifiedRate = document.getElementById('nav-verified-rate');
+
+    function getFilteredReports() {
+        return flaggedReports;
+    }
+
+    function updateQueueBadges() {
+        const remaining = flaggedReports.filter(r => !r.verified).length;
+        if (navQueueCount) navQueueCount.textContent = String(remaining);
+    }
 
     // Toast Utility
     const toastStack = document.getElementById('toast-stack');
@@ -318,15 +183,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 3600);
     }
 
-    // =========================================================================
     // 3. MAPLIBRE MAP & HAZARD OVERLAY
-    //    Uses the same Liberty streets style as the Admin Dashboard.
-    //    Existing report markers, severity colors, map/photo toggle, and
-    //    Streets/Satellite controls are preserved.
-    // =========================================================================
+
     const mapElement = document.getElementById('flagged-map');
     let map = null;
     let hazardBadgeMarker = null;
+    let reportMarker = null;
     let currentMapStyle = 'streets';
 
     const baseMapUrls = {
@@ -376,8 +238,10 @@ document.addEventListener('DOMContentLoaded', () => {
             map = new maplibregl.Map({
                 container: mapElement,
                 style: buildFlaggedMapStyle(currentMapStyle),
-                center: [currentReport.coords[1], currentReport.coords[0]],
-                zoom: 14,
+                center: currentReport && currentReport.coords
+                    ? [currentReport.coords[1], currentReport.coords[0]]
+                    : [121.05, 13.82],
+                zoom: currentReport && currentReport.coords ? 14 : 8,
                 attributionControl: true,
                 cooperativeGestures: false
             });
@@ -407,6 +271,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderHazardBox() {
         if (!map || !map.isStyleLoaded()) return;
+        if (hazardBadgeMarker) {
+            hazardBadgeMarker.remove();
+            hazardBadgeMarker = null;
+        }
+        if (reportMarker) {
+            reportMarker.remove();
+            reportMarker = null;
+        }
+        if (map.getLayer('flagged-hazard-fill')) map.removeLayer('flagged-hazard-fill');
+        if (map.getLayer('flagged-hazard-outline')) map.removeLayer('flagged-hazard-outline');
+        if (map.getSource('flagged-hazard')) map.removeSource('flagged-hazard');
+        if (!currentReport) {
+            return;
+        }
 
         const sevColors = {
             sev: '#DC2626',
@@ -415,6 +293,18 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         const activeColor = sevColors[selectedDecision] || '#DC2626';
         const labelText = selectedDecision === 'sev' ? 'Severe' : selectedDecision === 'mod' ? 'Moderate' : 'Minor';
+
+        if (currentReport.coords) {
+            reportMarker = new maplibregl.Marker({ color: activeColor })
+                .setLngLat([currentReport.coords[1], currentReport.coords[0]])
+                .addTo(map);
+        }
+        if (!currentReport.bounds) {
+            if (currentReport.coords) {
+                map.flyTo({ center: [currentReport.coords[1], currentReport.coords[0]], zoom: 16, duration: 500 });
+            }
+            return;
+        }
 
         // GeoJSON polygon follows the same report bounds as the original map.
         const ring = [
@@ -459,9 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Keep the existing severity badge at the top-center of the report bounds.
-        if (hazardBadgeMarker) hazardBadgeMarker.remove();
-
+        // Keep the severity badge at the top-center when exact bounds are supplied.
         const topCenter = [
             (currentReport.bounds[0][1] + currentReport.bounds[1][1]) / 2,
             currentReport.bounds[1][0]
@@ -498,15 +386,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // =========================================================================
     // 4. VIEW TOGGLE: GEOSPATIAL MAP VS DISASTER PHOTO
-    // =========================================================================
+
     const btnViewMap = document.getElementById('btn-view-map');
     const btnViewPhoto = document.getElementById('btn-view-photo');
     const photoOverlay = document.getElementById('photo-overlay');
     const mapStyleToggles = document.getElementById('map-style-toggles');
     const photoImg = document.getElementById('flagged-photo-img');
+    const photoEmptyState = document.getElementById('photo-empty-state');
     const aiBoxTag = document.getElementById('ai-box-tag');
+
+    if (photoImg) {
+        photoImg.addEventListener('error', () => {
+            photoImg.removeAttribute('src');
+            photoImg.hidden = true;
+            if (photoEmptyState) {
+                photoEmptyState.textContent = 'Evidence photo file is unavailable.';
+                photoEmptyState.hidden = false;
+            }
+            if (aiPhotoBox) aiPhotoBox.hidden = true;
+        });
+    }
 
     if (btnViewMap && btnViewPhoto) {
         btnViewMap.addEventListener('click', () => {
@@ -518,22 +418,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         btnViewPhoto.addEventListener('click', () => {
+            if (!currentReport) return;
             btnViewPhoto.classList.add('active');
             btnViewMap.classList.remove('active');
             if (photoOverlay) photoOverlay.style.display = 'flex';
             if (mapStyleToggles) mapStyleToggles.style.display = 'none';
-            if (photoImg && currentReport) {
-                photoImg.src = `data:image/svg+xml;utf8,${encodeURIComponent(currentReport.photoSvg)}`;
+            if (photoImg) {
+                photoImg.hidden = !currentReport.photoUrl;
+                if (currentReport.photoUrl) photoImg.src = currentReport.photoUrl;
+                else photoImg.removeAttribute('src');
             }
-            if (aiBoxTag && currentReport) {
+            if (photoEmptyState) photoEmptyState.hidden = Boolean(currentReport.photoUrl);
+            if (aiPhotoBox) aiPhotoBox.hidden = !currentReport.photoUrl;
+            if (aiBoxTag) {
                 aiBoxTag.textContent = `${currentReport.hazardType} • ${currentReport.score}`;
             }
         });
     }
 
-    // =========================================================================
     // 5. RENDER CURRENT REPORT DETAILS IN UI
-    // =========================================================================
+
     const headerReportId = document.getElementById('header-report-id');
     const queueCounterText = document.getElementById('queue-counter-text');
     const aiBadgePill = document.getElementById('ai-badge-pill');
@@ -592,12 +496,70 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderReportUI(report) {
-        if (!report) return;
+        if (!report) {
+            selectedDecision = 'mod';
+            if (headerReportId) headerReportId.textContent = reportLoadError ? 'Reports unavailable' : 'No pending reports';
+            if (queueCounterText) queueCounterText.textContent = '0 of 0';
+            if (aiScoreNumber) aiScoreNumber.textContent = '—';
+            if (aiBadgePill) {
+                aiBadgePill.className = 'severity-badge-pill';
+                aiBadgePill.textContent = 'No report';
+            }
+            if (valUserLocation) valUserLocation.textContent = '—';
+            if (valDamageFeature) valDamageFeature.textContent = '—';
+            if (valLocation) valLocation.textContent = reportLoadError || 'No pending reports are available for review.';
+            if (valReporter) valReporter.textContent = '—';
+            if (valSubmitted) valSubmitted.textContent = '—';
+            if (officerNote) {
+                officerNote.value = '';
+                officerNote.disabled = true;
+            }
+            if (verifyStatusBar) verifyStatusBar.style.display = 'none';
+            if (photoImg) {
+                photoImg.removeAttribute('src');
+                photoImg.hidden = true;
+            }
+            if (photoEmptyState) photoEmptyState.hidden = true;
+            if (aiPhotoBox) aiPhotoBox.hidden = true;
+            if (photoReportId) photoReportId.textContent = '—';
+            if (photoSeverityBadge) {
+                photoSeverityBadge.className = 'photo-hud-sev';
+                photoSeverityBadge.textContent = '—';
+            }
+            if (photoLocationText) photoLocationText.textContent = '—';
+            if (photoDamageFeature) photoDamageFeature.textContent = '—';
+            if (photoDamageNotes) photoDamageNotes.textContent = '—';
+            if (photoReporterMeta) photoReporterMeta.textContent = '—';
+            if (aiBoxTag) aiBoxTag.textContent = '';
+            if (photoOverlay) photoOverlay.style.display = 'none';
+            if (mapStyleToggles) mapStyleToggles.style.display = 'inline-flex';
+            if (btnViewMap) btnViewMap.classList.add('active');
+            if (btnViewPhoto) {
+                btnViewPhoto.classList.remove('active');
+                btnViewPhoto.disabled = true;
+            }
+            if (btnVerify) btnVerify.disabled = true;
+            if (btnRequestPhoto) btnRequestPhoto.disabled = true;
+            triageButtons.forEach(button => { button.disabled = true; });
+            updateDecisionButtons('');
+            if (map) map.fitBounds([[120.45, 13.35], [121.7, 14.25]], { padding: 38, duration: 300, maxZoom: 9 });
+            renderHazardBox();
+            window.history.replaceState({}, '', window.location.pathname);
+            return;
+        }
 
         selectedDecision = report.severity;
+        reportLoadError = '';
+        if (officerNote) officerNote.disabled = false;
+        if (btnViewPhoto) btnViewPhoto.disabled = false;
+        if (btnRequestPhoto) btnRequestPhoto.disabled = false;
+        if (btnVerify) btnVerify.disabled = Boolean(report.verified);
+        triageButtons.forEach(button => { button.disabled = Boolean(report.verified); });
 
         if (headerReportId) headerReportId.textContent = report.reportId;
-        if (queueCounterText) queueCounterText.textContent = `${currentIndex + 1} of ${flaggedReports.length}`;
+        const visibleList = getFilteredReports();
+        const visibleIdx = Math.max(0, visibleList.findIndex(r => r.id === report.id));
+        if (queueCounterText) queueCounterText.textContent = `${visibleIdx + 1} of ${visibleList.length}`;
 
         // AI Result Card
         if (aiScoreNumber) aiScoreNumber.textContent = report.score;
@@ -631,8 +593,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Update photo view if active
         if (photoImg) {
-            photoImg.src = `data:image/svg+xml;utf8,${encodeURIComponent(report.photoSvg)}`;
+            photoImg.hidden = !report.photoUrl;
+            if (report.photoUrl) photoImg.src = report.photoUrl;
+            else photoImg.removeAttribute('src');
         }
+        if (photoEmptyState) {
+            photoEmptyState.textContent = report.photoUrl
+                ? 'Evidence photo file is unavailable.'
+                : 'Evidence photo is not available for this report.';
+            photoEmptyState.hidden = Boolean(report.photoUrl);
+        }
+        if (aiPhotoBox) aiPhotoBox.hidden = !report.photoUrl;
         if (aiBoxTag) {
             aiBoxTag.textContent = `${report.hazardType} • ${report.score}`;
         }
@@ -662,9 +633,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // =========================================================================
     // 6. OFFICER TRIAGE BUTTONS & ACTIONS
-    // =========================================================================
+
     const triageButtons = document.querySelectorAll('.triage-btn');
     triageButtons.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -684,7 +654,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // Verify Report Button
     const btnVerify = document.getElementById('btn-verify-report');
     if (btnVerify) {
-        btnVerify.addEventListener('click', () => {
+        btnVerify.addEventListener('click', async () => {
+            if (!currentReport) return;
+            btnVerify.disabled = true;
+            try {
+                await window.ResQAdminAuth.verifyReport(API_BASE, currentReport.id, {
+                    severity: selectedDecision,
+                    officer: 'Duty Officer (CDRRMO)',
+                    notes: officerNote ? officerNote.value : ''
+                });
+            } catch (err) {
+                showToast('Verification Failed', err.message, 'error');
+                btnVerify.disabled = false;
+                return;
+            }
+
             currentReport.verified = true;
             currentReport.severity = selectedDecision;
             currentReport.notes = officerNote ? officerNote.value : '';
@@ -701,20 +685,21 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (verifyStatusBar) verifyStatusBar.style.display = 'flex';
+            updateQueueBadges();
 
             showToast(
                 'Report Verified by DRRMO',
                 `${currentReport.reportId} (${currentReport.brgy}) verified as ${selectedDecision.toUpperCase()}. Relief & clearance dispatched.`,
                 'success'
             );
+            btnVerify.disabled = true;
 
             // Auto-advance to next report after 1.4s if more exist
             setTimeout(() => {
-                if (currentIndex < flaggedReports.length - 1) {
-                    currentIndex++;
-                    currentReport = flaggedReports[currentIndex];
-                    renderReportUI(currentReport);
-                }
+                const nextPending = getFilteredReports().find(report => !report.verified);
+                currentReport = nextPending || null;
+                currentIndex = nextPending ? flaggedReports.findIndex(r => r.id === nextPending.id) : -1;
+                renderReportUI(currentReport);
             }, 1400);
         });
     }
@@ -723,6 +708,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnRequestPhoto = document.getElementById('btn-request-photo');
     if (btnRequestPhoto) {
         btnRequestPhoto.addEventListener('click', () => {
+            if (!currentReport) return;
             const noteText = officerNote && officerNote.value ? officerNote.value : 'Insufficient visual clarity for damage classification.';
             showToast(
                 'Photo Re-Request Dispatched',
@@ -738,32 +724,127 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (btnPrevReport) {
         btnPrevReport.addEventListener('click', () => {
-            if (currentIndex > 0) {
-                currentIndex--;
-                currentReport = flaggedReports[currentIndex];
+            if (!currentReport) {
+                showToast('Queue Notice', 'There are no pending reports to review.', 'info');
+                return;
+            }
+            const visibleList = getFilteredReports();
+            const pos = visibleList.findIndex(r => r.id === currentReport.id);
+            if (pos > 0) {
+                currentReport = visibleList[pos - 1];
+                currentIndex = flaggedReports.findIndex(r => r.id === currentReport.id);
                 renderReportUI(currentReport);
             } else {
-                showToast('Queue Notice', 'You are at the first flagged report in the queue.', 'info');
+                showToast('Queue Notice', 'You are at the first flagged report in this view.', 'info');
             }
         });
     }
 
     if (btnNextReport) {
         btnNextReport.addEventListener('click', () => {
-            if (currentIndex < flaggedReports.length - 1) {
-                currentIndex++;
-                currentReport = flaggedReports[currentIndex];
+            if (!currentReport) {
+                showToast('Queue Notice', 'There are no pending reports to review.', 'info');
+                return;
+            }
+            const visibleList = getFilteredReports();
+            const pos = visibleList.findIndex(r => r.id === currentReport.id);
+            if (pos < visibleList.length - 1) {
+                currentReport = visibleList[pos + 1];
+                currentIndex = flaggedReports.findIndex(r => r.id === currentReport.id);
                 renderReportUI(currentReport);
             } else {
-                showToast('Queue Notice', 'You are at the last flagged report in the queue.', 'info');
+                showToast('Queue Notice', 'You are at the last flagged report in this view.', 'info');
             }
         });
     }
 
-    // =========================================================================
+    function normalizeFlaggedReport(row, idx) {
+        const rawCoords = Array.isArray(row.coords) ? row.coords
+            : Array.isArray(row.coordinates) ? row.coordinates : [row.lat, row.lng];
+        const coords = rawCoords.length === 2 && rawCoords.every(value =>
+            value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))
+        )
+            ? [Number(rawCoords[0]), Number(rawCoords[1])]
+            : null;
+        let photoUrl = row.photo_url || row.photoUrl || '';
+        if (photoUrl && photoUrl.startsWith('/uploads')) {
+            photoUrl = `${SERVER_BASE}${photoUrl}`;
+        }
+        const sev = ['sev', 'mod', 'min'].includes(row.severity) ? row.severity : 'mod';
+        const scoreStr = typeof row.ai_confidence === 'number' ? `${Math.round(row.ai_confidence)}%` : (row.score || '—');
+        const rawId = String(row.reportId || row.report_id || row.id || '');
+        return {
+            id: row.id || `inc-${idx + 1}`,
+            reportId: `#RPT-${rawId.replace(/\D/g, '').slice(-4).padStart(4, '0')}`,
+            userId: row.userId || '',
+            brgy: row.barangay || row.brgy || 'Barangay not provided',
+            municipality: row.municipality || '',
+            location: row.location || row.description || row.title || 'Location description unavailable',
+            reporter: row.reporter || row.role || 'Community Resident',
+            submitted: row.created_at
+                ? window.ResQTime.formatDateTime(row.created_at)
+                : (row.submitted || row.time || '—'),
+            score: scoreStr,
+            severity: sev,
+            hazardType: row.category || row.hazardType || 'WATER',
+            coords,
+            bounds: Array.isArray(row.bounds) ? row.bounds : null,
+            notes: row.notes || '',
+            verified: Boolean(row.verified || row.status_code === 'verified'),
+            photoUrl
+        };
+    }
+
+    let lastPendingSig = null;
+
+    async function loadFlaggedReports() {
+        try {
+            const [pendingRes, allRes] = await Promise.all([
+                fetch(`${API_BASE}/reports?status=pending`),
+                fetch(`${API_BASE}/reports`)
+            ]);
+            if (!pendingRes.ok || !allRes.ok) throw new Error('Failed to fetch report queues');
+            const pendingData = await pendingRes.json();
+            const allData = await allRes.json();
+            const list = Array.isArray(pendingData) ? pendingData : (pendingData.reports || []);
+            const allReports = Array.isArray(allData) ? allData : (allData.reports || []);
+            const verifiedCount = allReports.filter(report =>
+                Boolean(report.verified || report.status_code === 'verified')
+            ).length;
+            if (navVerifiedRate) {
+                navVerifiedRate.textContent = `${allReports.length ? Math.round((verifiedCount / allReports.length) * 100) : 0}%`;
+            }
+            const sig = list.map(r => `${r.id}:${r.severity}:${r.status_code}`).join('|');
+            reportLoadError = '';
+            if (sig !== lastPendingSig) {
+                lastPendingSig = sig;
+                const activeId = currentReport ? currentReport.id : currentIncidentId;
+                flaggedReports.splice(0, flaggedReports.length, ...list.map(normalizeFlaggedReport));
+                const idx = flaggedReports.findIndex(r => r.id === activeId);
+                currentIndex = idx !== -1 ? idx : (flaggedReports.length ? 0 : -1);
+                currentReport = currentIndex >= 0 ? flaggedReports[currentIndex] : null;
+                currentIncidentId = currentReport ? currentReport.id : null;
+                renderReportUI(currentReport);
+                updateQueueBadges();
+            }
+        } catch (error) {
+            console.error('Unable to load pending reports:', error);
+            if (flaggedReports.length === 0) {
+                reportLoadError = 'Could not load reports from the server. Check your connection and try again.';
+                renderReportUI(null);
+            }
+        }
+    }
+
     // 7. INITIAL RENDER
-    // =========================================================================
+  
     initMap();
     renderReportUI(currentReport);
+    updateQueueBadges();
+    loadFlaggedReports();
+    setInterval(loadFlaggedReports, 5000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadFlaggedReports();
+    });
 
 });
