@@ -5,9 +5,6 @@ function initDashboard() {
             : '/api'
     );
 
-    // =========================================================================
-    // 1. EOC DARK MODE TOGGLE & THEME PERSISTENCE
-    // =========================================================================
     const themeToggleBtn = document.getElementById('theme-toggle');
     const savedTheme = localStorage.getItem('resq_theme') || 'light';
 
@@ -18,7 +15,6 @@ function initDashboard() {
             document.documentElement.removeAttribute('data-theme');
         }
         localStorage.setItem('resq_theme', theme);
-        // The selected base map does not need to change with the dashboard theme.
     }
 
     if (savedTheme === 'dark') {
@@ -32,9 +28,6 @@ function initDashboard() {
         });
     }
 
-    // =========================================================================
-    // 2. TOAST NOTIFICATION UTILITY (NO BROWSER ALERT)
-    // =========================================================================
     const toastContainer = document.getElementById('toast-container');
 
     function showToast(title, message, type = 'info') {
@@ -66,10 +59,6 @@ function initDashboard() {
         }, 4000);
     }
 
-
-    // =========================================================================
-    // USER ACCOUNT DROPDOWN
-    // =========================================================================
     const accountToggle = document.getElementById('account-menu-toggle');
     const accountMenu = document.getElementById('account-menu');
     const usersAccountsBtn = document.getElementById('users-accounts-btn');
@@ -98,9 +87,6 @@ function initDashboard() {
         });
     }
 
-    // =========================================================================
-    // 3. SIDEBAR NAVIGATION ACTIVE STATE
-    // =========================================================================
     const navLinks = document.querySelectorAll('.nav a');
     navLinks.forEach(link => {
         link.addEventListener('click', (e) => {
@@ -117,14 +103,10 @@ function initDashboard() {
             link.setAttribute('aria-current', 'page');
         });
     });
-
-    // =========================================================================
-    // 4. MAPLIBRE MAP & BASEMAP SWITCHING (BATANGAS PROVINCE)
-    // =========================================================================
+    
     const mapTarget = document.getElementById('map-canvas');
     const baseMapUrls = {
         grid: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-        // Keep the existing Topographic and Satellite tile services unchanged.
         topo: 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
         sat: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
     };
@@ -138,9 +120,6 @@ function initDashboard() {
     function buildBaseStyle(type) {
         const key = baseMapUrls[type] ? type : 'grid';
 
-        // Disaster Grid uses OpenFreeMap's Liberty vector style for richer
-        // street, road-shield, place-name and point-of-interest detail.
-        // Topographic and Satellite remain on their existing raster sources.
         if (key === 'grid') {
             return 'https://tiles.openfreemap.org/styles/liberty';
         }
@@ -186,7 +165,6 @@ function initDashboard() {
     window.addEventListener('resize', () => mapEngine.resize());
     requestAnimationFrame(() => mapEngine.resize());
 
-    // Sidebar collapse toggle (does not alter map style, zoom, or layers)
     const sidebarCollapseBtn = document.getElementById('sidebar-collapse-btn');
     if (sidebarCollapseBtn) {
         sidebarCollapseBtn.addEventListener('click', () => {
@@ -194,13 +172,11 @@ function initDashboard() {
             sidebarCollapseBtn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
             sidebarCollapseBtn.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
 
-            // Update navigation tooltips while labels are visually hidden.
             navLinks.forEach(link => {
                 const label = link.textContent.trim().replace(/\s+/g, ' ');
                 link.setAttribute('title', label);
             });
 
-            // Recalculate the map canvas after the sidebar transition.
             window.setTimeout(() => mapEngine.resize(), 270);
         });
     }
@@ -253,15 +229,11 @@ function initDashboard() {
         return api;
     }
 
-    // =========================================================================
-    // 5. RADAR PULSE MAP PINS & INCIDENT DATA STORE
-    // =========================================================================
     function createRadarIcon(severity) {
         const isSevere = severity === 'sev';
         return { html: `<div class="radar-marker ${severity}">${isSevere ? '<span class="pulse-wave"></span>' : ''}<span class="pin-dot"></span></div>` };
     }
 
-    // Live Metrics Counters
     const metrics = {
         sev: 0,
         mod: 0,
@@ -329,15 +301,11 @@ function initDashboard() {
         `;
     }
 
-    // Attach incident markers to the map
     incidentStore.forEach(item => {
         const marker = makeMapMarker(item.coords, createRadarIcon(item.severity).html, createPopupHTML(item));
         item.marker = marker;
     });
 
-    // =========================================================================
-    // 6. HUMAN-IN-THE-LOOP VERIFICATION WORKFLOW (CONFIRM VS RECLASSIFY)
-    // =========================================================================
     const incidentList = document.getElementById('incident-list');
 
     async function handleConfirmation(item, card) {
@@ -360,12 +328,10 @@ function initDashboard() {
         item.verified = true;
         item.verifiedSeverity = item.severity;
 
-        // Decrement Awaiting Queue, Increment Severity Count
         if (metrics.aw > 0) metrics.aw--;
         metrics[item.severity]++;
         updateMetricsUI();
 
-        // Update card visual oversight state
         const oversightContainer = card.querySelector('.human-oversight');
         if (oversightContainer) {
             oversightContainer.innerHTML = `
@@ -377,7 +343,6 @@ function initDashboard() {
 
         card.classList.add('verified');
 
-        // Update map marker popup
         if (item.marker) {
             item.marker.setPopupContent(createPopupHTML(item));
         }
@@ -410,11 +375,9 @@ function initDashboard() {
         const oldSevLabel = oldSeverity === 'sev' ? 'Severe' : oldSeverity === 'mod' ? 'Moderate' : 'Minor';
         const newSevLabel = newSeverity === 'sev' ? 'Severe' : newSeverity === 'mod' ? 'Moderate' : 'Minor';
 
-        // If previously not verified, decrement awaiting queue
         if (!item.verified) {
             if (metrics.aw > 0) metrics.aw--;
         } else {
-            // Already verified once, decrement previous verified category
             if (metrics[oldSeverity] > 0) metrics[oldSeverity]--;
         }
 
@@ -426,7 +389,6 @@ function initDashboard() {
         metrics[newSeverity]++;
         updateMetricsUI();
 
-        // Update Card Styles & Badges
         card.classList.remove('sev', 'mod', 'min');
         card.classList.add(newSeverity, 'verified');
         card.setAttribute('data-severity', newSeverity);
@@ -443,7 +405,6 @@ function initDashboard() {
             `;
         }
 
-        // Update map marker icon & popup
         if (item.marker) {
             item.marker.setIcon(createRadarIcon(newSeverity));
             item.marker.setPopupContent(createPopupHTML(item));
@@ -454,7 +415,6 @@ function initDashboard() {
     }
 
     if (incidentList) {
-        // Event delegation for confirm button
         incidentList.addEventListener('click', (e) => {
             const confirmBtn = e.target.closest('.btn-confirm');
             if (confirmBtn) {
@@ -468,7 +428,6 @@ function initDashboard() {
                 return;
             }
 
-            // Click card to fly to marker on map
             const card = e.target.closest('.inc');
             if (card && !e.target.closest('select') && !e.target.closest('button') && !e.target.closest('.dd')) {
                 const incId = card.getAttribute('data-incident-id');
@@ -480,7 +439,6 @@ function initDashboard() {
             }
         });
 
-        // Event delegation for reclassify select dropdown
         incidentList.addEventListener('change', (e) => {
             const reclassSelect = e.target.closest('.reclass-select');
             if (reclassSelect) {
@@ -495,9 +453,6 @@ function initDashboard() {
         });
     }
 
-    // =========================================================================
-    // 6B. AI-FLAGGED QUEUE FILTERS
-    // =========================================================================
     const filterBtn = document.getElementById('filter-btn');
     const filterPanel = document.getElementById('filter-panel');
     const filterSeverity = document.getElementById('filter-severity');
@@ -608,16 +563,6 @@ function initDashboard() {
     if (filterResetBtn) filterResetBtn.addEventListener('click', resetIncidentFilters);
     if (filterClearBtn) filterClearBtn.addEventListener('click', resetIncidentFilters);
 
-    // =========================================================================
-    // 7. DASHBOARD SUMMARY METRICS (INFORMATIONAL ONLY)
-    // =========================================================================
-    // These cards display live totals only. updateMetricsUI() refreshes the
-    // counts after incident verification or reclassification. They do not
-    // filter the map or the AI-flagged photo queue.
-
-    // =========================================================================
-    // 9. SITREP PDF & MSWDO BARANGAY SUMMARY MODALS (CLEAN PREVIEW)
-    // =========================================================================
     const btnSitrep = document.getElementById('btn-sitrep');
     const modalSitrep = document.getElementById('modal-sitrep-preview');
     const btnCloseSitrep = document.getElementById('btn-close-sitrep-modal');
@@ -631,7 +576,6 @@ function initDashboard() {
     const btnExportMswdoCsv = document.getElementById('btn-export-mswdo-csv');
     const mswdoTableBody = document.getElementById('mswdo-table-body');
 
-    // SITREP Trigger
     if (btnSitrep) {
         btnSitrep.addEventListener('click', () => {
             const timeEl = document.getElementById('sitrep-timestamp');
@@ -661,11 +605,9 @@ function initDashboard() {
         });
     }
 
-    // MSWDO Summary Trigger
     if (btnMswdo) {
         btnMswdo.addEventListener('click', () => {
             if (mswdoTableBody) {
-                // Aggregate counts per barangay
                 const aggregated = {};
 
                 incidentStore.forEach(i => {
@@ -710,7 +652,6 @@ function initDashboard() {
     if (btnCloseMswdo) btnCloseMswdo.addEventListener('click', () => modalMswdo.style.display = 'none');
     if (btnCancelMswdo) btnCancelMswdo.addEventListener('click', () => modalMswdo.style.display = 'none');
 
-    // CSV Download
     if (btnExportMswdoCsv) {
         btnExportMswdoCsv.addEventListener('click', () => {
             const csvRows = [
@@ -738,7 +679,6 @@ function initDashboard() {
         });
     }
 
-    // Close modals on ESC key
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             if (modalSitrep && modalSitrep.style.display === 'flex') modalSitrep.style.display = 'none';
@@ -746,7 +686,6 @@ function initDashboard() {
         }
     });
 
-    // Close modals on backdrop click
     [modalSitrep, modalMswdo].forEach(m => {
         if (m) {
             m.addEventListener('click', (e) => {
@@ -755,9 +694,6 @@ function initDashboard() {
         }
     });
 
-    // =========================================================================
-    // 10. PROVINCE-WIDE EVACUATION-CENTER AREA REFERENCES
-    // =========================================================================
     const evacuationCenters = window.BATANGAS_EVACUATION_CENTERS;
     if (!Array.isArray(evacuationCenters)) {
         console.error('Evacuation-center reference data could not be loaded.');
@@ -795,9 +731,6 @@ function initDashboard() {
     const chkEvac = document.getElementById('ov-evac');
     if (chkEvac) chkEvac.addEventListener('change', e => e.target.checked ? evacLayerGroup.addTo() : evacLayerGroup.removeFrom());
 
-    // =========================================================================
-    // 11. MODERN ACCESSIBLE CUSTOM DROPDOWN ENGINE (MATCHING USER PORTAL)
-    // =========================================================================
     function enhanceSelects(root = document) {
         root.querySelectorAll('select').forEach(sel => {
             if (sel.dataset.dd) return;
@@ -964,7 +897,6 @@ function initDashboard() {
             build();
         });
 
-        // Full Screen GIS View Toggle (Map Footer)
         const fullscreenGisBtn = document.getElementById('fullscreen-gis');
         const spatialMapCard = document.getElementById('spatial-map-card');
         if (fullscreenGisBtn && spatialMapCard) {
