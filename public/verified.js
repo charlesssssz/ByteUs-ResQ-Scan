@@ -1,5 +1,9 @@
 function initVerifiedReportsPage() {
-    const API_BASE = window.RESQ_API_BASE || 'http://localhost:5000/api';
+    const API_BASE = window.RESQ_API_BASE || (
+        ['localhost', '127.0.0.1'].includes(window.location.hostname) && window.location.port === '5501'
+            ? 'http://localhost:5000/api'
+            : '/api'
+    );
     const SERVER_BASE = API_BASE.replace(/\/api\/?$/, '');
 
     // 1. THEME PERSISTENCE & DARK MODE TOGGLE

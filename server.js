@@ -4,11 +4,14 @@ const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
 const crypto = require('crypto');
 const { GoogleGenAI, Type } = require('@google/genai');
+const blobClient = require('@vercel/blob');
 const { createAdminToken, passwordMatches, verifyAdminToken } = require('./lib/admin-auth');
-const { isValidEmail } = require('./lib/verification-email');
+const { readDb, mutateDb } = require('./lib/database');
+const { createEmailWorker, isValidEmail } = require('./lib/verification-email');
+const { createReportPhotoStorage } = require('./lib/report-photo-storage');
+const { createSmtpTransport } = require('./lib/smtp-transport');
 const { createVerifyReportHandler } = require('./lib/verify-report-handler');
 
 const app = express();
@@ -16,15 +19,10 @@ const PORT = process.env.PORT || 5000;
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const UPLOAD_DIR = path.join(__dirname, 'uploads');
-const DATA_DIR = path.join(__dirname, 'data');
-const DB_PATH = path.join(DATA_DIR, 'resq-db.json');
-const DB_LOCK_PATH = `${DB_PATH}.lock`;
+const reportPhotoStorage = createReportPhotoStorage({ blobClient, uploadDir: UPLOAD_DIR });
 const ADMIN_COOKIE_NAME = 'resq_admin_session';
 const ADMIN_SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || '';
 const adminLoginAttempts = new Map();
-
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-fs.mkdirSync(DATA_DIR, { recursive: true });
 
 // =========================================================================
 // CONSTANTS
@@ -80,112 +78,6 @@ function canonicalReportId(value) {
     return `#RPT-${digits.slice(-4).padStart(4, '0')}`;
 }
 
-// =========================================================================
-// LOCAL JSON DATABASE (AUTO-SEEDED)
-// =========================================================================
-function createSeedData() {
-    return {
-        reports: [],
-        sos_alerts: [],
-        email_jobs: []
-    };
-}
-
-function readDb() {
-    if (!fs.existsSync(DB_PATH)) {
-        const seed = createSeedData();
-        writeDb(seed);
-        return seed;
-    }
-
-    const raw = fs.readFileSync(DB_PATH, 'utf8');
-    if (!raw.trim()) {
-        const seed = createSeedData();
-        writeDb(seed);
-        return seed;
-    }
-
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed.reports)) parsed.reports = [];
-    if (!Array.isArray(parsed.sos_alerts)) parsed.sos_alerts = [];
-    if (!Array.isArray(parsed.email_jobs)) parsed.email_jobs = [];
-    return parsed;
-}
-
-function writeDb(db) {
-    const temporaryPath = `${DB_PATH}.${process.pid}.${crypto.randomUUID()}.tmp`;
-    try {
-        fs.writeFileSync(temporaryPath, JSON.stringify(db, null, 2), 'utf8');
-        fs.renameSync(temporaryPath, DB_PATH);
-    } catch (error) {
-        if (fs.existsSync(temporaryPath)) fs.unlinkSync(temporaryPath);
-        throw error;
-    }
-}
-
-function isProcessRunning(pid) {
-    if (!Number.isInteger(pid) || pid <= 0) return false;
-    try {
-        process.kill(pid, 0);
-        return true;
-    } catch (error) {
-        return error.code === 'EPERM';
-    }
-}
-
-function acquireDbLock() {
-    const deadline = Date.now() + 5000;
-    const waitCell = new Int32Array(new SharedArrayBuffer(4));
-
-    while (Date.now() < deadline) {
-        try {
-            const lockFd = fs.openSync(DB_LOCK_PATH, 'wx');
-            try {
-                fs.writeFileSync(lockFd, String(process.pid), 'utf8');
-                return lockFd;
-            } catch (error) {
-                fs.closeSync(lockFd);
-                fs.unlinkSync(DB_LOCK_PATH);
-                throw error;
-            }
-        } catch (error) {
-            if (error.code !== 'EEXIST') throw error;
-
-            try {
-                const lockStat = fs.statSync(DB_LOCK_PATH);
-                const ownerPid = Number(fs.readFileSync(DB_LOCK_PATH, 'utf8'));
-                if (Date.now() - lockStat.mtimeMs > 60000 && !isProcessRunning(ownerPid)) {
-                    fs.unlinkSync(DB_LOCK_PATH);
-                    continue;
-                }
-            } catch (lockError) {
-                if (lockError.code === 'ENOENT') continue;
-                throw lockError;
-            }
-            Atomics.wait(waitCell, 0, 0, 10);
-        }
-    }
-
-    throw new Error('Timed out waiting for the report database lock.');
-}
-
-function mutateDb(mutator) {
-    const lockFd = acquireDbLock();
-    try {
-        const db = readDb();
-        const result = mutator(db);
-        writeDb(db);
-        return result;
-    } finally {
-        fs.closeSync(lockFd);
-        try {
-            fs.unlinkSync(DB_LOCK_PATH);
-        } catch (error) {
-            if (error.code !== 'ENOENT') throw error;
-        }
-    }
-}
-
 function getAdminSessionToken(req) {
     const cookieHeader = req.headers.cookie || '';
     const cookie = cookieHeader.split(';').map(part => part.trim())
@@ -200,38 +92,17 @@ function requireAdmin(req, res, next) {
     return next();
 }
 
-function ensureDbSchema() {
-    mutateDb(db => {
-        db.reports.forEach(report => {
-            const reportId = canonicalReportId(report.reportId || report.id);
-            report.id = reportId;
-            report.reportId = reportId;
-            report.classification_code = reportId;
-
-            if (typeof report.verification_email_sent_at === 'undefined') {
-                report.verification_email_sent_at = null;
-            }
-            if (typeof report.verification_email_enqueued_at === 'undefined') {
-                report.verification_email_enqueued_at = null;
-            }
-            if (typeof report.verification_email_job_id === 'undefined') {
-                report.verification_email_job_id = null;
-            }
-            if (typeof report.verification_email_status === 'undefined') {
-                report.verification_email_status = 'not_queued';
-            }
-        });
-    });
-}
-
-ensureDbSchema();
-
 // =========================================================================
 // MIDDLEWARE & MULTER CONFIG
 // =========================================================================
+const allowedOrigins = new Set([
+    process.env.APP_ORIGIN,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : ''
+].filter(Boolean));
+
 app.use(cors({
     origin: (origin, callback) => {
-        callback(null, !origin || origin === process.env.APP_ORIGIN);
+        callback(null, !origin || allowedOrigins.has(origin));
     },
     credentials: true
 }));
@@ -284,6 +155,40 @@ app.post('/api/admin/logout', (_req, res) => {
     return res.json({ authenticated: false });
 });
 
+let cronSmtpTransport = null;
+app.get('/api/cron/email-worker', async (req, res, next) => {
+    const cronSecret = (process.env.CRON_SECRET || '').trim();
+    if (!cronSecret) {
+        return res.status(503).json({ error: 'Scheduled email processing is not configured.' });
+    }
+
+    const expectedAuthorization = Buffer.from(`Bearer ${cronSecret}`);
+    const actualAuthorization = Buffer.from(req.get('authorization') || '');
+    if (actualAuthorization.length !== expectedAuthorization.length
+        || !crypto.timingSafeEqual(actualAuthorization, expectedAuthorization)) {
+        return res.status(401).json({ error: 'Unauthorized.' });
+    }
+
+    try {
+        if (!cronSmtpTransport) cronSmtpTransport = createSmtpTransport();
+        const worker = createEmailWorker({
+            mutateDb,
+            sendEmail: cronSmtpTransport.sendEmail,
+            logger: console,
+            backoffMs: [30000, 300000]
+        });
+        const results = [];
+        for (let index = 0; index < 3; index++) {
+            const result = await worker.processNext();
+            if (result === 'idle') break;
+            results.push(result);
+        }
+        return res.json({ processed: results.length, results });
+    } catch (error) {
+        return next(error);
+    }
+});
+
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 function imageFileFilter(_req, file, cb) {
@@ -296,21 +201,6 @@ function imageFileFilter(_req, file, cb) {
 
 const memoryUpload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 5 * 1024 * 1024 },
-    fileFilter: imageFileFilter
-});
-
-const diskStorage = multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-    filename: (_req, file, cb) => {
-        const extMap = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
-        const ext = extMap[file.mimetype] || path.extname(file.originalname) || '.jpg';
-        cb(null, `resq-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`);
-    }
-});
-
-const diskUpload = multer({
-    storage: diskStorage,
     limits: { fileSize: 5 * 1024 * 1024 },
     fileFilter: imageFileFilter
 });
@@ -454,7 +344,7 @@ app.post('/api/classify-photo', memoryUpload.single('photo'), async (req, res) =
         }
 
         if (!classification.classification_code) {
-            const db = readDb();
+            const db = await readDb();
             classification.classification_code = generateReportId(db.reports);
         }
 
@@ -466,23 +356,26 @@ app.post('/api/classify-photo', memoryUpload.single('photo'), async (req, res) =
 });
 
 // 2. GET /api/reports
-app.get('/api/reports', (req, res) => {
-    const db = readDb();
-    const { status } = req.query;
-
-    let reports = db.reports;
-    if (status === 'pending' || status === 'verified') {
-        reports = reports.filter(r => r.status_code === status);
+app.get('/api/reports', async (req, res, next) => {
+    try {
+        const db = await readDb();
+        const { status } = req.query;
+        let reports = db.reports;
+        if (status === 'pending' || status === 'verified') {
+            reports = reports.filter(report => report.status_code === status);
+        }
+        const publicReports = reports.map(({
+            user_name, email, phone_number, language, user_id, push_subscription_id, ...report
+        }) => report);
+        return res.json({ reports: publicReports });
+    } catch (error) {
+        return next(error);
     }
-
-    const publicReports = reports.map(({
-        user_name, email, phone_number, language, user_id, push_subscription_id, ...report
-    }) => report);
-    return res.json({ reports: publicReports });
 });
 
 // 3. POST /api/reports
-app.post('/api/reports', diskUpload.single('photo'), (req, res) => {
+app.post('/api/reports', memoryUpload.single('photo'), async (req, res) => {
+    let photoUrl = null;
     try {
         const body = req.body || {};
         const userName = typeof body.user_name === 'string' ? body.user_name.trim() : '';
@@ -500,11 +393,6 @@ app.post('/api/reports', diskUpload.single('photo'), (req, res) => {
         const municipality = typeof body.municipality === 'string' ? body.municipality.trim() : '';
         const barangay = typeof body.barangay === 'string' ? body.barangay.trim() : '';
         if (!municipality || municipality.length > 100 || !barangay || barangay.length > 100) {
-            if (req.file) {
-                fs.unlink(req.file.path, error => {
-                    if (error) console.error('Unable to remove report photo after invalid location:', error);
-                });
-            }
             return res.status(400).json({ error: 'Select a city / municipality and barangay in Batangas Province.' });
         }
 
@@ -543,7 +431,7 @@ app.post('/api/reports', diskUpload.single('photo'), (req, res) => {
         const sevLabel = aiSeverity === 'sev' ? 'Severe' : aiSeverity === 'mod' ? 'Moderate' : 'Minor';
         const description = (body.description || `${category} damage reported in ${barangay}, ${municipality}.`).trim();
         const role = (body.role || 'Community Resident').trim();
-        const photoUrl = req.file ? `/uploads/${req.file.filename}` : '';
+        photoUrl = await reportPhotoStorage.store(req.file);
         const now = new Date();
 
         const report = {
@@ -586,7 +474,7 @@ app.post('/api/reports', diskUpload.single('photo'), (req, res) => {
             created_at: now.toISOString()
         };
 
-        const savedReport = mutateDb(db => {
+        const savedReport = await mutateDb(db => {
             const reportId = generateReportId(db.reports);
             report.id = reportId;
             report.reportId = reportId;
@@ -597,6 +485,13 @@ app.post('/api/reports', diskUpload.single('photo'), (req, res) => {
 
         return res.status(201).json({ report: savedReport });
     } catch (err) {
+        if (photoUrl) {
+            try {
+                await reportPhotoStorage.remove(photoUrl);
+            } catch (cleanupError) {
+                console.error('Unable to remove report photo after a failed submission:', cleanupError);
+            }
+        }
         console.error('POST /api/reports error:', err);
         return res.status(500).json({ error: 'Failed to save report.' });
     }
@@ -610,15 +505,19 @@ app.patch(
 );
 
 // 5. GET /api/sos & POST /api/sos
-app.get('/api/sos', (_req, res) => {
-    const db = readDb();
-    const sos_alerts = db.sos_alerts.map(alert => alert.municipality
-        ? alert
-        : { ...alert, lat: null, lng: null });
-    return res.json({ sos_alerts });
+app.get('/api/sos', async (_req, res, next) => {
+    try {
+        const db = await readDb();
+        const sos_alerts = db.sos_alerts.map(alert => alert.municipality
+            ? alert
+            : { ...alert, lat: null, lng: null });
+        return res.json({ sos_alerts });
+    } catch (error) {
+        return next(error);
+    }
 });
 
-app.post('/api/sos', (req, res) => {
+app.post('/api/sos', async (req, res, next) => {
     const body = req.body || {};
     const municipality = typeof body.municipality === 'string' ? body.municipality.trim() : '';
     const barangay = typeof body.barangay === 'string' ? body.barangay.trim() : '';
@@ -638,25 +537,28 @@ app.post('/api/sos', (req, res) => {
         return res.status(400).json({ error: 'The emergency map pin coordinates are invalid.' });
     }
 
-    const alert = mutateDb(db => {
-        const savedAlert = {
-            id: `SOS-${1001 + db.sos_alerts.length}`,
-            sos_type: typeof body.sos_type === 'string' ? body.sos_type.trim() || 'Emergency Rescue' : 'Emergency Rescue',
-            municipality,
-            barangay,
-            people_count: String(body.people_count || '1'),
-            address: typeof body.address === 'string' ? body.address.trim() : '',
-            contact: typeof body.contact === 'string' ? body.contact.trim() : '',
-            lat,
-            lng,
-            status: 'active',
-            created_at: new Date().toISOString()
-        };
-        db.sos_alerts.unshift(savedAlert);
-        return savedAlert;
-    });
-
-    return res.status(201).json({ alert });
+    try {
+        const alert = await mutateDb(db => {
+            const savedAlert = {
+                id: `SOS-${1001 + db.sos_alerts.length}`,
+                sos_type: typeof body.sos_type === 'string' ? body.sos_type.trim() || 'Emergency Rescue' : 'Emergency Rescue',
+                municipality,
+                barangay,
+                people_count: String(body.people_count || '1'),
+                address: typeof body.address === 'string' ? body.address.trim() : '',
+                contact: typeof body.contact === 'string' ? body.contact.trim() : '',
+                lat,
+                lng,
+                status: 'active',
+                created_at: new Date().toISOString()
+            };
+            db.sos_alerts.unshift(savedAlert);
+            return savedAlert;
+        });
+        return res.status(201).json({ alert });
+    } catch (error) {
+        return next(error);
+    }
 });
 
 // Multer & global error handler
@@ -680,4 +582,8 @@ if (require.main === module) {
     });
 }
 
-module.exports = { app, mutateDb, readDb, normalizeGeminiClassification };
+module.exports = app;
+module.exports.app = app;
+module.exports.mutateDb = mutateDb;
+module.exports.readDb = readDb;
+module.exports.normalizeGeminiClassification = normalizeGeminiClassification;

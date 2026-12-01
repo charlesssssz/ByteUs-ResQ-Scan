@@ -1,5 +1,9 @@
 function initDashboard() {
-    const API_BASE = window.RESQ_API_BASE || 'http://localhost:5000/api';
+    const API_BASE = window.RESQ_API_BASE || (
+        ['localhost', '127.0.0.1'].includes(window.location.hostname) && window.location.port === '5501'
+            ? 'http://localhost:5000/api'
+            : '/api'
+    );
 
     // =========================================================================
     // 1. EOC DARK MODE TOGGLE & THEME PERSISTENCE

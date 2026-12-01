@@ -4,6 +4,7 @@
 
 # Installed dependencies
 node_modules/
+.vercel/
 
 # Local database, reports, and uploaded files
 data/
