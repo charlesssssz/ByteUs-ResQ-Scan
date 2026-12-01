@@ -56,7 +56,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Sidebar collapse matches the admin dashboard navigation behavior.
     const sidebarCollapseBtn = document.getElementById('sidebar-collapse-btn');
     if (sidebarCollapseBtn) {
         sidebarCollapseBtn.addEventListener('click', () => {
@@ -67,7 +66,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 1. DATASET OF FLAGGED REPORTS & USER PROFILE LOCATION INTEGRATION
 
     function loadUserProfileIndex() {
         const byId = {};
@@ -144,7 +142,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const flaggedReports = [];
 
-    // 2. STATE & URL QUERY PARSER
 
     const urlParams = new URLSearchParams(window.location.search);
     let currentIncidentId = urlParams.get('id');
@@ -166,7 +163,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (navQueueCount) navQueueCount.textContent = String(remaining);
     }
 
-    // Toast Utility
     const toastStack = document.getElementById('toast-stack');
     function showToast(title, message, type = 'info') {
         if (!toastStack) return;
@@ -187,7 +183,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 3600);
     }
 
-    // 3. MAPLIBRE MAP & HAZARD OVERLAY
 
     const mapElement = document.getElementById('flagged-map');
     let map = null;
@@ -228,7 +223,6 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         }
 
-        // Match the Admin Dashboard's default detailed street map.
         return 'https://tiles.openfreemap.org/styles/liberty';
     }
 
@@ -310,7 +304,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // GeoJSON polygon follows the same report bounds as the original map.
         const ring = [
             [currentReport.bounds[0][1], currentReport.bounds[0][0]],
             [currentReport.bounds[1][1], currentReport.bounds[0][0]],
@@ -353,7 +346,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Keep the severity badge at the top-center when exact bounds are supplied.
         const topCenter = [
             (currentReport.bounds[0][1] + currentReport.bounds[1][1]) / 2,
             currentReport.bounds[1][0]
@@ -377,7 +369,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Switch base map only; all report details and actions remain unchanged.
     const tileStyleButtons = document.querySelectorAll('.tile-btn');
     tileStyleButtons.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -390,7 +381,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 4. VIEW TOGGLE: GEOSPATIAL MAP VS DISASTER PHOTO
 
     const btnViewMap = document.getElementById('btn-view-map');
     const btnViewPhoto = document.getElementById('btn-view-photo');
@@ -440,7 +430,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 5. RENDER CURRENT REPORT DETAILS IN UI
 
     const headerReportId = document.getElementById('header-report-id');
     const queueCounterText = document.getElementById('queue-counter-text');
@@ -565,7 +554,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const visibleIdx = Math.max(0, visibleList.findIndex(r => r.id === report.id));
         if (queueCounterText) queueCounterText.textContent = `${visibleIdx + 1} of ${visibleList.length}`;
 
-        // AI Result Card
         if (aiScoreNumber) aiScoreNumber.textContent = report.score;
         if (aiBadgePill) {
             aiBadgePill.className = `severity-badge-pill ${report.severity === 'sev' ? 'severe' : report.severity === 'mod' ? 'moderate' : 'minor'}`;
@@ -587,7 +575,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (valReporter) valReporter.textContent = report.reporter;
         if (valSubmitted) valSubmitted.textContent = report.submitted;
 
-        // Officer Decision Triage Buttons
         updateDecisionButtons(selectedDecision);
 
         if (officerNote) officerNote.value = report.notes || '';
@@ -595,7 +582,6 @@ document.addEventListener('DOMContentLoaded', () => {
             verifyStatusBar.style.display = report.verified ? 'flex' : 'none';
         }
 
-        // Update photo view if active
         if (photoImg) {
             photoImg.hidden = !report.photoUrl;
             if (report.photoUrl) photoImg.src = report.photoUrl;
@@ -618,10 +604,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (photoReporterMeta) photoReporterMeta.textContent = `${report.reporter} • ${report.submitted}`;
         syncPhotoOverlaySeverity(selectedDecision);
 
-        // Update map hazard box
         renderHazardBox();
 
-        // Update URL query state
         const newUrl = `${window.location.pathname}?id=${report.id}`;
         window.history.replaceState({ id: report.id }, '', newUrl);
     }
@@ -637,7 +621,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 6. OFFICER TRIAGE BUTTONS & ACTIONS
 
     const triageButtons = document.querySelectorAll('.triage-btn');
     triageButtons.forEach(btn => {
@@ -645,7 +628,6 @@ document.addEventListener('DOMContentLoaded', () => {
             selectedDecision = btn.dataset.val;
             updateDecisionButtons(selectedDecision);
 
-            // Dynamically reflect decision on AI Result badge & map box
             if (aiBadgePill) {
                 aiBadgePill.className = `severity-badge-pill ${selectedDecision === 'sev' ? 'severe' : selectedDecision === 'mod' ? 'moderate' : 'minor'}`;
                 aiBadgePill.textContent = selectedDecision === 'sev' ? 'Severe' : selectedDecision === 'mod' ? 'Moderate' : 'Minor';
@@ -655,7 +637,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Verify Report Button
     const btnVerify = document.getElementById('btn-verify-report');
     if (btnVerify) {
         btnVerify.addEventListener('click', async () => {
@@ -677,7 +658,6 @@ document.addEventListener('DOMContentLoaded', () => {
             currentReport.severity = selectedDecision;
             currentReport.notes = officerNote ? officerNote.value : '';
 
-            // Persist verified state
             try {
                 const verifiedList = JSON.parse(localStorage.getItem('resq_verified_ids') || '[]');
                 if (!verifiedList.includes(currentReport.id)) {
@@ -698,7 +678,6 @@ document.addEventListener('DOMContentLoaded', () => {
             );
             btnVerify.disabled = true;
 
-            // Auto-advance to next report after 1.4s if more exist
             setTimeout(() => {
                 const nextPending = getFilteredReports().find(report => !report.verified);
                 currentReport = nextPending || null;
@@ -708,7 +687,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Request New Photo Button
     const btnRequestPhoto = document.getElementById('btn-request-photo');
     if (btnRequestPhoto) {
         btnRequestPhoto.addEventListener('click', () => {
@@ -722,7 +700,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Previous / Next Report Navigation
     const btnPrevReport = document.getElementById('btn-prev-report');
     const btnNextReport = document.getElementById('btn-next-report');
 
@@ -840,7 +817,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 7. INITIAL RENDER
   
     initMap();
     renderReportUI(currentReport);
