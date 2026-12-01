@@ -7,7 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const MAX_FILE_BYTES = 5 * 1024 * 1024;
     const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-    // 1. THEME PERSISTENCE & TOGGLE
 
     const themeToggleBtn = document.getElementById('theme-toggle');
     const savedTheme = localStorage.getItem('resq_theme') || 'light';
@@ -33,7 +32,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. TOAST NOTIFICATION UTILITY
 
     const toastContainer = document.getElementById('toast-container');
 
@@ -97,7 +95,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 3. BATANGAS PROVINCE REPORTS STATE
 
     let userReports = [];
     let reportLoadError = '';
@@ -105,7 +102,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let userManuallyPickedCategory = false;
 
     function normalizeReport(row) {
-        // Accept coordinate formats used by the API and older saved reports.
         const rawCoords = Array.isArray(row.coords) ? row.coords
             : (Array.isArray(row.coordinates) ? row.coordinates : null);
         const rawLat = row.lat ?? row.latitude ?? (rawCoords ? rawCoords[0] : null);
@@ -297,8 +293,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
-
-    // 4. MAPLIBRE MAP — SAME BASEMAP ENGINE / STYLE AS ADMIN DASHBOARD
 
     const mapCanvas = document.getElementById('user-map-canvas');
     const mapState = document.getElementById('user-map-state');
@@ -524,7 +518,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // GIS overlay controls
     const chkEvac = document.getElementById('user-ov-evac');
     const chkIncidents = document.getElementById('user-ov-incidents');
     if (chkEvac) chkEvac.addEventListener('change', e => {
@@ -535,7 +528,6 @@ document.addEventListener('DOMContentLoaded', () => {
         overlayVisibility.incidents = e.target.checked; applyOverlayVisibility();
     });
 
-    // Wire up Map Zoom In / Zoom Out buttons
     const btnUserZoomIn = document.getElementById('user-zoom-in');
     const btnUserZoomOut = document.getElementById('user-zoom-out');
 
@@ -551,7 +543,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // The backend is authoritative; never substitute demonstration reports when offline.
     async function loadReportsFromBackend() {
         try {
             const res = await fetch(`${API_BASE}/reports`);
@@ -639,8 +630,6 @@ document.addEventListener('DOMContentLoaded', () => {
             center: [coords[1], coords[0]], zoom, duration: Math.round((opts.duration || 1) * 1000)
         })
     };
-
-    // 5. PHOTO UPLOAD + INSTANT GEMINI CLASSIFICATION + REPORT SUBMISSION
 
     const form = document.getElementById('citizen-report-form');
     const dropzone = document.getElementById('user-dropzone');
@@ -1090,9 +1079,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // =========================================================================
-    // 6. EMERGENCY SOS MODAL & IMMEDIATE DISPATCH
-    // =========================================================================
     const btnOpenSos = document.getElementById('btn-open-sos');
     const btnSidebarSos = document.getElementById('btn-sidebar-sos');
     const modalSos = document.getElementById('modal-sos-dispatch');
@@ -1236,8 +1222,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
-    // 7. SCROLL-SPY NAVIGATION HIGHLIGHT
     
     const navLinks = [...document.querySelectorAll('.user-nav .nav-item, .mobile-quick-nav .mnav-link')];
     const sectionIds = ['report-section', 'map-card', 'shelters-section', 'my-reports-section'];
@@ -1257,8 +1241,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         sections.forEach(sec => observer.observe(sec));
     }
-
-    // 8. MODERN ACCESSIBLE CUSTOM DROPDOWN ENGINE
 
     function enhanceSelects(root = document) {
         root.querySelectorAll('select').forEach(sel => {
@@ -1415,8 +1397,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.addEventListener('click', () => document.querySelectorAll('.dd.open').forEach(x => x.classList.remove('open')));
-
-    // 9. CASCADING LOCATION DROPDOWNS (City / Municipality > Barangay)
 
     const poblacionBarangays = Array.from({ length: 24 }, (_, i) => `Barangay ${i + 1} (Poblacion)`);
 
