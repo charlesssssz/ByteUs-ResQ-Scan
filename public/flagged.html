@@ -59,7 +59,7 @@
 
 
 
-    <!-- ================= INDEX-MATCHED COMMAND SIDEBAR ================= -->
+    
     <aside class="sidebar">
         <div class="brand">
             <div class="logo emblem-badge" title="ResQ-Scan Logo">
@@ -102,10 +102,10 @@
         </button>
     </aside>
 
-    <!-- ================= MAIN WORKSPACE ================= -->
+    
     <main class="flagged-main">
 
-        <!-- ================= DOCKED TOP COMMAND HEADER ================= -->
+        
         <header class="top-command-header">
             <div class="header-left">
                 <div class="header-breadcrumb">BATANGAS PROVINCE / DRRMO HUMAN-IN-THE-LOOP TRIAGE</div>
@@ -124,7 +124,7 @@
 
                 <div class="header-vsep"></div>
 
-                <!-- Utility Controls -->
+                
                 <button class="btn-icon-command" id="theme-toggle" type="button" aria-label="Toggle Command Dark Mode"
                     title="Toggle EOC Dark/Light Mode">
                     <svg class="i icon-moon">
@@ -137,7 +137,7 @@
 
                 <div class="header-vsep"></div>
 
-                <!-- User account dropdown -->
+                
                 <div class="account-menu-wrap">
                     <button class="profile-chip" id="account-menu-toggle" type="button"
                         aria-expanded="false" aria-haspopup="true" aria-controls="account-menu">
@@ -160,9 +160,8 @@
         <div class="flagged-content">
         <div class="flagged-grid">
 
-            <!-- LEFT COLUMN: MAP / DAMAGE PHOTO CARD -->
+            
             <section class="card inspection-card">
-                <!-- Inspection Card Bar -->
                 <div class="inspection-bar">
                     <div class="view-toggles" role="tablist">
                         <button type="button" class="view-toggle-btn active" id="btn-view-map">
@@ -194,10 +193,9 @@
                     </div>
                 </div>
 
-                <!-- MapLibre Interactive Map Canvas -->
+                
                 <div class="map-container-wrap" id="map-wrap">
                     <div id="flagged-map" class="flagged-map-canvas"></div>
-                    <!-- Photo Inspection Overlay (toggled via button) -->
                     <div id="photo-overlay" class="photo-inspect-overlay" style="display:none;">
                         <div class="photo-inspect-hud-top">
                             <div class="photo-hud-left">
@@ -226,10 +224,10 @@
                 </div>
             </section>
 
-            <!-- RIGHT COLUMN: AI RESULT & OFFICER DECISION CARDS -->
+            
             <aside class="decision-sidebar">
 
-                <!-- 1. AI RESULT CARD -->
+                
                 <article class="card ai-result-card">
                     <div class="card-top-row">
                         <h2 class="card-heading">AI Result</h2>
@@ -265,11 +263,11 @@
                     </dl>
                 </article>
 
-                <!-- 2. OFFICER DECISION CARD -->
+                
                 <article class="card decision-card">
                     <h2 class="card-heading">Officer decision</h2>
 
-                    <!-- Triage Severity Buttons -->
+                    
                     <div class="decision-triage-grid" role="group" aria-label="Severity Decision">
                         <button type="button" class="triage-btn minor" data-val="min">
                             <span>Minor</span>
@@ -282,13 +280,13 @@
                         </button>
                     </div>
 
-                    <!-- Note Textarea -->
+                    
                     <div class="note-wrap">
                         <textarea class="officer-note-input" id="officer-note"
                             placeholder="Add a note (optional)" aria-label="Officer assessment note"></textarea>
                     </div>
 
-                    <!-- Action Buttons -->
+                    
                     <div class="decision-actions">
                         <button type="button" class="btn-verify-report" id="btn-verify-report">
                             <span>Verify report</span>
@@ -298,7 +296,7 @@
                         </button>
                     </div>
 
-                    <!-- Verification Status Bar -->
+                    
                     <div class="verification-status" id="verify-status-bar" style="display:none;">
                         <svg class="i"><use href="#check" /></svg>
                         <span id="verify-status-text">Verified by DRRMO Officer • Cleared for Logistics</span>
