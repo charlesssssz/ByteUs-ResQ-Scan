@@ -120,7 +120,6 @@ h4 {
   color: var(--ink);
 }
 
-/* ---------- Header ---------- */
 .user-header {
   position: sticky;
   top: 0;
@@ -336,7 +335,6 @@ html:not([data-theme="dark"]) .icon-sun {
   color: var(--ink);
 }
 
-/* ---------- Live Advisory Banner ---------- */
 .advisory-ticker {
   background: #FFFBEB;
   border-bottom: 1px solid #FCD34D;
@@ -396,7 +394,6 @@ html:not([data-theme="dark"]) .icon-sun {
   background: rgba(0, 0, 0, .05);
 }
 
-/* ---------- Layout ---------- */
 .user-container {
   max-width: 1400px;
   margin: 0 auto;
@@ -413,7 +410,6 @@ html:not([data-theme="dark"]) .icon-sun {
   box-shadow: var(--shadow);
 }
 
-/* ---------- Top Overview Metrics Strip ---------- */
 .overview-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -537,7 +533,6 @@ html:not([data-theme="dark"]) .icon-sun {
   text-overflow: ellipsis;
 }
 
-/* ---------- Main Work Grid ---------- */
 .user-work-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(360px, 420px);
@@ -553,9 +548,6 @@ html:not([data-theme="dark"]) .icon-sun {
   min-width: 0;
 }
 
-/* =========================================================================
-   MODERN ACCESSIBLE CUSTOM DROPDOWN SYSTEM (.dd)
-   ========================================================================= */
 .dd {
   position: relative;
   display: block;
@@ -781,7 +773,6 @@ html:not([data-theme="dark"]) .icon-sun {
   text-align: center;
 }
 
-/* ---------- Intake Card (Report Damage) ---------- */
 .intake-card {
   border-top: 3px solid var(--blue);
 }
@@ -1061,7 +1052,6 @@ html:not([data-theme="dark"]) .icon-sun {
   position: relative;
 }
 
-/* Instant AI Classification Result Inside Upload Zone */
 .ai-classification-box {
   width: 100%;
   background: var(--surface);
@@ -1184,7 +1174,6 @@ html:not([data-theme="dark"]) .icon-sun {
   flex: none;
 }
 
-/* Gemini AI Result Card */
 .ai-result-card {
   border: 1px solid var(--line-strong);
   border-left: 3px solid var(--blue);
@@ -1296,7 +1285,6 @@ html:not([data-theme="dark"]) .icon-sun {
   background: var(--surface-2);
 }
 
-/* ---------- Leaflet Map Card ---------- */
 .maphead {
   padding: 14px 20px;
   border-bottom: 1px solid var(--line);
@@ -1612,7 +1600,6 @@ html:not([data-theme="dark"]) .icon-sun {
   }
 }
 
-/* ---------- Sidebar Widgets ---------- */
 .widget-head {
   padding: 14px 20px;
   border-bottom: 1px solid var(--line);
@@ -2077,7 +2064,6 @@ html:not([data-theme="dark"]) .icon-sun {
   color: #fff;
 }
 
-/* Directory sub-headings (e.g. Hospitals) and entries with several numbers */
 .hotline-list li.hl-group {
   display: block;
   padding: 8px 20px;
@@ -2096,7 +2082,6 @@ html:not([data-theme="dark"]) .icon-sun {
   flex-shrink: 0;
 }
 
-/* ---------- Modals ---------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -2331,7 +2316,6 @@ html:not([data-theme="dark"]) .icon-sun {
   background: var(--red-hover);
 }
 
-/* ---------- Toasts ---------- */
 .toast-container {
   position: fixed;
   right: 20px;
@@ -2416,7 +2400,6 @@ html:not([data-theme="dark"]) .icon-sun {
   margin-top: 2px;
 }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   .overview-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2504,7 +2487,6 @@ html:not([data-theme="dark"]) .icon-sun {
   }
 }
 
-/* MapLibre canvas: same engine presentation as the Admin Dashboard */
 #user-map-canvas {
   position: relative;
   width: 100%;
