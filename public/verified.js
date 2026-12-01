@@ -6,8 +6,6 @@ function initVerifiedReportsPage() {
     );
     const SERVER_BASE = API_BASE.replace(/\/api\/?$/, '');
 
-    // 1. THEME PERSISTENCE & DARK MODE TOGGLE
-
     const themeToggleBtn = document.getElementById('theme-toggle');
     const savedTheme = localStorage.getItem('resq_theme') || 'light';
 
@@ -31,7 +29,6 @@ function initVerifiedReportsPage() {
         });
     }
 
-    // 2. TOAST NOTIFICATION UTILITY
 
     const toastContainer = document.getElementById('toast-container');
 
@@ -58,7 +55,6 @@ function initVerifiedReportsPage() {
         }, 3800);
     }
 
-    // 3. SIDEBAR COLLAPSE & ACCOUNT DROPDOWN
 
     const sidebarCollapseBtn = document.getElementById('sidebar-collapse-btn');
     const navLinks = document.querySelectorAll('.nav a');
@@ -103,10 +99,8 @@ function initVerifiedReportsPage() {
         });
     }
 
-    // 4. VERIFIED REPORTS DATASET (BATANGAS PROVINCE)
     const verifiedReports = [];
 
-    // 5. FILTERING, SEARCH & TABLE RENDERING
 
     const tableBody = document.getElementById('verified-table-body');
     const emptyState = document.getElementById('empty-ledger-state');
@@ -306,8 +300,6 @@ function initVerifiedReportsPage() {
         });
     }
 
-    // 6. REPORT INSPECTION MODAL
-
     const detailModal = document.getElementById('modal-report-detail');
     const closeDetailBtn = document.getElementById('btn-close-detail');
     const closeDetailFootBtn = document.getElementById('btn-close-detail-foot');
@@ -401,8 +393,6 @@ function initVerifiedReportsPage() {
             window.print();
         });
     }
-
-    // 7. SITREP MODAL & CSV EXPORT
 
     const btnOpenSitrep = document.getElementById('btn-open-sitrep');
     const modalSitrep = document.getElementById('modal-sitrep-preview');
