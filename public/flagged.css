@@ -172,7 +172,7 @@ a { color: inherit; text-decoration: none; }
   padding: 20px 28px 32px;
 }
 
-/* Docked Top Command Header (matched to admin.html / verified.html) */
+
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #090D16;
@@ -493,7 +493,7 @@ a { color: inherit; text-decoration: none; }
   z-index: 1;
 }
 
-/* Red Bounding Box Label on Map */
+
 .hazard-box-badge {
   background: var(--sev-red-border);
   color: #FFFFFF;
@@ -506,7 +506,7 @@ a { color: inherit; text-decoration: none; }
   white-space: nowrap;
 }
 
-/* Photo Inspection View */
+
 .photo-inspect-overlay {
   position: absolute;
   inset: 0;
@@ -651,7 +651,7 @@ a { color: inherit; text-decoration: none; }
   gap: 20px;
 }
 
-/* Card 1: AI Result */
+
 .ai-result-card {
   padding: 24px 28px;
 }
@@ -704,7 +704,7 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: -0.03em;
 }
 
-/* Meta Key-Value Divider List */
+
 .meta-list {
   display: flex;
   flex-direction: column;
@@ -739,7 +739,7 @@ a { color: inherit; text-decoration: none; }
   font-style: italic;
 }
 
-/* Card 2: Officer Decision */
+
 .decision-card {
   padding: 24px 28px;
 }
@@ -747,7 +747,7 @@ a { color: inherit; text-decoration: none; }
   margin-bottom: 18px;
 }
 
-/* 3 Triage Buttons */
+
 .decision-triage-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -765,7 +765,7 @@ a { color: inherit; text-decoration: none; }
   user-select: none;
 }
 
-/* Minor */
+
 .triage-btn.minor {
   border: 2px solid var(--min-grn);
   background: #FFFFFF;
@@ -779,7 +779,7 @@ a { color: inherit; text-decoration: none; }
   color: #FFFFFF;
 }
 
-/* Moderate */
+
 .triage-btn.moderate {
   border: 2px solid var(--mod-amb);
   background: #FFFFFF;
@@ -793,7 +793,7 @@ a { color: inherit; text-decoration: none; }
   color: #FFFFFF;
 }
 
-/* Severe (selected in screenshot) */
+
 .triage-btn.severe {
   border: 2px solid var(--sev-red);
   background: #FFFFFF;
@@ -808,7 +808,7 @@ a { color: inherit; text-decoration: none; }
   border-color: var(--sev-red);
 }
 
-/* Note Textarea */
+
 .note-wrap {
   margin-top: 18px;
 }
@@ -835,7 +835,7 @@ a { color: inherit; text-decoration: none; }
   color: #64748B;
 }
 
-/* Action Buttons */
+
 .decision-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -876,7 +876,7 @@ a { color: inherit; text-decoration: none; }
   color: #111827;
 }
 
-/* Verification Feedback Status */
+
 .verification-status {
   margin-top: 14px;
   padding: 8px 12px;
@@ -923,9 +923,6 @@ a { color: inherit; text-decoration: none; }
 .toast-body b { font-size: 13.5px; display: block; color: var(--ink); }
 .toast-body p { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-/* =========================================================================
-   RESPONSIVE DESIGN
-   ========================================================================= */
 @media (max-width: 1024px) {
   .flagged-grid {
     grid-template-columns: 1fr;
@@ -1452,7 +1449,7 @@ body.sidebar-collapsed .sidebar .sidebar-collapse-btn span {
 
 .sidebar .tagb {
     padding: 2px 8px;
-    background: #1E293B; /* Admin --navy-line */
+    background: #1E293B; 
     border-radius: 999px;
     font-family: var(--mono);
     font-size: 10px;
@@ -1505,13 +1502,13 @@ body.sidebar-collapsed .sidebar .sidebar-collapse-btn span {
     gap: 8px;
     margin: 0;
     padding-top: 6px;
-    border-top: 1px solid #1E293B; /* Admin --navy-line */
+    border-top: 1px solid #1E293B; 
     color: #7C8CA3;
     font-family: var(--mono);
     font-size: 10px;
 }
 
-/* Fix Dark Mode contrast for toggle tabs, triage buttons, focus inputs & toasts */
+
 [data-theme="dark"] .view-toggle-btn.active {
   background: var(--surface);
   color: var(--ink);
