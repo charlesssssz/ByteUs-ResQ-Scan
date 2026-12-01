@@ -19,6 +19,7 @@ Required environment variables:
 - `APP_ORIGIN`: your deployed origin, such as `https://your-project.vercel.app`.
 - `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET`: admin login credentials; use a strong password and at least 32 random bytes for the session secret.
 - `GEMINI_API_KEY`: Gemini API key for image classification.
+- `GEMINI_MODEL` and `GEMINI_FALLBACK_MODEL`: optional model IDs. Defaults are `gemini-3.6-flash` and `gemini-3.5-flash-lite`; temporary 429/5xx/network errors are retried once on the primary model before falling back.
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`: SMTP configuration for verification emails.
 
 For GitHub Actions, add the same `CRON_SECRET` value used in Vercel under **Settings → Secrets and variables → Actions → Secrets**. Add `VERCEL_APP_URL` under **Variables**, using the deployed origin only (for example, `https://your-project.vercel.app`, without a trailing path). Scheduled runs are every five minutes; GitHub may delay scheduled workflows during periods of high load. Each call processes up to three due emails. You can also run the workflow manually from the Actions tab.

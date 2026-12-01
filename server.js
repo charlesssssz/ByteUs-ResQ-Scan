@@ -13,6 +13,7 @@ const { createEmailWorker, isValidEmail } = require('./lib/verification-email');
 const { createReportPhotoStorage } = require('./lib/report-photo-storage');
 const { createSmtpTransport } = require('./lib/smtp-transport');
 const { createVerifyReportHandler } = require('./lib/verify-report-handler');
+const { createGeminiGenerator } = require('./lib/gemini-resilience');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -227,6 +228,13 @@ async function classifyWithGemini(file) {
     }
 
     const ai = new GoogleGenAI({ apiKey });
+    const generateContent = createGeminiGenerator({
+        ai,
+        models: [
+            process.env.GEMINI_MODEL || 'gemini-3.6-flash',
+            process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite'
+        ]
+    });
     const base64Data = file.buffer.toString('base64');
     const categoryGuidance = Object.entries(HAZARD_CATEGORY_GUIDANCE)
         .map(([category, definition]) => `- "${category}": ${definition}`)
@@ -251,8 +259,7 @@ async function classifyWithGemini(file) {
         'Return only the requested JSON fields.'
     ].join('\n');
 
-    const response = await ai.models.generateContent({
-        model: 'gemini-3.6-flash',
+    const response = await generateContent({
         contents: [
             {
                 role: 'user',
