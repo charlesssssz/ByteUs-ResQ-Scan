@@ -100,7 +100,6 @@
     font-weight: 600;
 }
 
-/* Verified Reports Table */
 .verified-table-wrap {
     border: 0;
     border-radius: 0;
@@ -298,7 +297,6 @@
     height: 13px;
 }
 
-/* Empty Filter State */
 .empty-ledger-state {
     display: flex;
     flex-direction: column;
@@ -319,7 +317,6 @@
     color: var(--ink);
 }
 
-/* Inspection Modal Styling */
 .detail-location {
     margin-top: 5px;
     color: var(--muted);
