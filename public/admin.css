@@ -35,7 +35,6 @@
     --blu-bd: #BFDBFE;
     --blu-ink: #1D4ED8;
 
-    /* Source tags */
     --vol: #4F46E5;
     --vol-bg: rgba(99, 102, 241, .12);
     --vol-bd: rgba(99, 102, 241, .28);
@@ -43,13 +42,13 @@
     --res-bg: rgba(13, 148, 136, .12);
     --res-bd: rgba(13, 148, 136, .28);
 
-    /* Elevation */
+
     --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
     --shadow-md: 0 1px 3px rgba(15, 23, 42, .05), 0 4px 12px rgba(15, 23, 42, .04);
     --shadow-lg: 0 20px 40px rgba(15, 23, 42, .25);
     --focus-ring: 0 0 0 3px rgba(37, 99, 235, .25);
 
-    /* Shape & rhythm */
+    
     --r-xs: 4px;
     --r-sm: 6px;
     --r-md: 8px;
@@ -63,21 +62,21 @@
     --sp-5: 20px;
     --sp-6: 28px;
 
-    /* Layers */
+    
     --z-map: 1;
     --z-header: 20;
     --z-sidebar: 30;
     --z-modal: 1000;
     --z-toast: 2000;
 
-    /* Type */
+    
     --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
     --sidebar-w: 260px;
 }
 
-/* Explicit dark */
+
 [data-theme="dark"] {
     color-scheme: dark;
 
@@ -183,14 +182,14 @@ svg {
     outline-offset: 2px;
 }
 
-/* Fields draw their own focus ring (border + glow), so skip the outline */
+
 .form-input:focus-visible,
 .reclass-select:focus-visible,
 .sector-dropdown-wrapper select:focus-visible {
     outline: none;
 }
 
-/* Numbers that change (counts, times, coordinates) should not jitter */
+
 .metric-value-row strong,
 .s-box strong,
 .dispatch-time,
@@ -202,7 +201,6 @@ svg {
     font-variant-numeric: tabular-nums;
 }
 
-/* Subtle, themed scrollbars on scrollable panels */
 .list,
 .modal-body,
 .table-container,
@@ -238,9 +236,6 @@ svg {
 }
 
 
-/* ==========================================================================
-   3. SIDEBAR (dark tactical foundation, same in both themes)
-   ========================================================================== */
 .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
@@ -364,7 +359,7 @@ svg {
     color: #93C5FD;
     font-weight: 700;
     box-shadow: inset 2px 0 0 #60A5FA;
-    /* clear current-page cue beyond colour alone */
+    
 }
 
 .nav a:focus-visible {
@@ -463,9 +458,6 @@ svg {
 }
 
 
-/* ==========================================================================
-   4. MAIN VIEWPORT & TOP COMMAND HEADER
-   ========================================================================== */
 .main {
     display: flex;
     flex-direction: column;
@@ -763,9 +755,6 @@ svg {
 }
 
 
-/* ==========================================================================
-   5. METRIC CARDS & EOC DISPATCH FEED
-   ========================================================================== */
 .metrics-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -953,7 +942,7 @@ svg {
     }
 }
 
-/* Live dispatch feed */
+
 .live-dispatch-bar {
     display: flex;
     align-items: center;
@@ -1067,7 +1056,7 @@ svg {
     box-shadow: var(--shadow-md);
 }
 
-/* Map header */
+
 .maphead {
     display: flex;
     flex-wrap: wrap;
@@ -1156,7 +1145,7 @@ svg {
     border-color: var(--line-strong);
 }
 
-/* Overlay toggles */
+
 .map-overlays-bar {
     display: flex;
     flex-wrap: wrap;
@@ -1224,7 +1213,7 @@ svg {
     background: #F59E0B;
 }
 
-/* MapLibre map canvas */
+
 .map {
     position: relative;
     z-index: var(--z-map);
@@ -1259,7 +1248,7 @@ svg {
     text-decoration: underline;
 }
 
-/* Dispatch banner */
+
 .dispatch {
     display: flex;
     flex-wrap: wrap;
@@ -1348,7 +1337,7 @@ svg {
     background: var(--blue-hover);
 }
 
-/* AI-flagged photo queue */
+
 .qhead {
     display: flex;
     align-items: flex-start;
@@ -1420,7 +1409,7 @@ svg {
     color: #FFFFFF;
 }
 
-/* Incident cards */
+
 .list {
     display: flex;
     flex-direction: column;
@@ -1501,8 +1490,6 @@ svg {
     border-radius: 4px;
 }
 
-/* Renamed from the generic ".body" to avoid collisions; keep both selectors
-   while the markup is migrated. */
 .inc-body,
 .inc>.body {
     display: flex;
@@ -1611,7 +1598,7 @@ svg {
     color: var(--muted);
 }
 
-/* Human oversight controls */
+
 .human-oversight {
     grid-column: 1 / -1;
     display: grid;
@@ -1642,7 +1629,7 @@ svg {
     width: 100%;
 }
 
-/* One definition only (the original declared this twice) */
+
 .reclass-select {
     width: 100%;
     height: 32px;
@@ -1719,9 +1706,6 @@ svg {
 }
 
 
-/* ==========================================================================
-   7. RADAR PULSE & MAP MARKERS
-   ========================================================================== */
 @keyframes radar-ping {
     0% {
         transform: scale(.6);
@@ -1756,7 +1740,7 @@ svg {
     animation: radar-ping 1.8s infinite ease-out;
 }
 
-/* Pulse takes on the marker's severity colour */
+
 .radar-marker.mod .pulse-wave {
     background: rgba(217, 119, 6, .5);
 }
@@ -1787,7 +1771,7 @@ svg {
     background: var(--grn);
 }
 
-/* MapLibre popup follows the dashboard theme */
+
 .ol-map-popup {
     background: var(--card);
     color: var(--ink);
@@ -1795,10 +1779,7 @@ svg {
 }
 
 
-/* ==========================================================================
-   8. MODALS, FORMS, SITREP, TOASTS
-   ========================================================================== */
-.modal-backdrop {
+modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: var(--z-modal);
@@ -2145,7 +2126,7 @@ svg {
     transform: translateY(-1px);
 }
 
-/* SITREP */
+
 .sitrep-section {
     display: flex;
     flex-direction: column;
@@ -2207,7 +2188,7 @@ svg {
     color: var(--blu-ink);
 }
 
-/* MSWDO table */
+
 .table-container {
     overflow-x: auto;
     border: 1px solid var(--line);
@@ -2255,7 +2236,7 @@ svg {
     color: var(--muted);
 }
 
-/* Toasts */
+
 .toast-container {
     position: fixed;
     right: var(--sp-5);
@@ -2325,7 +2306,7 @@ svg {
     color: #CBD5E1;
 }
 
-/* Fullscreen Spatial Map support */
+
 #spatial-map-card:fullscreen,
 #spatial-map-card.is-fullscreen {
     position: fixed;
@@ -2343,9 +2324,6 @@ svg {
     height: auto;
 }
 
-/* ==========================================================================
-   9. RESPONSIVE & MOTION   (single copy; the original repeated this block)
-   ========================================================================== */
 @media (max-width: 1279px) {
     .work {
         grid-template-columns: 1fr;
@@ -2398,7 +2376,6 @@ svg {
 
     .top-command-header {
         position: static;
-        /* sticky header + stacked sidebar eats too much height on tablets */
         padding: var(--sp-3) var(--sp-4);
     }
 
@@ -2451,7 +2428,7 @@ svg {
     }
 }
 
-/* Larger tap targets on touch screens */
+
 @media (pointer: coarse) {
 
     .btn-icon-command,
@@ -2493,7 +2470,7 @@ svg {
         scroll-behavior: auto !important;
     }
 
-    /* Static ring instead of an endless ping */
+    
     .radar-marker .pulse-wave {
         animation: none;
         transform: scale(1.6);
@@ -2520,9 +2497,6 @@ svg {
 }
 
 
-/* ==========================================================================
-   Final refinements: restrained, practical dashboard styling
-   ========================================================================== */
 .brand .emblem-badge {
     overflow: hidden;
     border-radius: 8px;
@@ -2618,7 +2592,7 @@ svg {
 }
 
 
-/* MapLibre map sizing and incident marker compatibility */
+
 #map-canvas {
     position: relative;
     width: 100%;
@@ -2652,9 +2626,6 @@ svg {
 }
 
 
-/* =========================================================================
-   COLLAPSIBLE SIDEBAR — isolated from dashboard and map styling
-   ========================================================================= */
 .sidebar,
 .main {
     transition: width .25s ease, margin-left .25s ease;
@@ -2738,10 +2709,6 @@ body.sidebar-collapsed .nav a .end {
 }
 
 
-/* =========================================================================
-   COLLAPSED SIDEBAR — spacing refinement
-   Keeps the logo and toggle separate; no dashboard/map changes.
-   ========================================================================= */
 body.sidebar-collapsed {
     --sidebar-w: 84px;
 }
@@ -2820,7 +2787,7 @@ body.sidebar-collapsed .nav a svg {
 }
 
 
-/* FINAL SIDEBAR TOGGLE TWEAK: higher position, no button container */
+
 body.sidebar-collapsed .brand {
     padding-top: 12px;
     min-height: 66px;
@@ -2851,7 +2818,6 @@ body.sidebar-collapsed .sidebar-collapse-btn:focus-visible {
 }
 
 
-/* FINAL: bottom-positioned sidebar toggle */
 .sidebar-collapse-btn {
     align-self: flex-end;
     margin: 14px 0 0;
@@ -2918,11 +2884,6 @@ body.sidebar-collapsed .sidebar-collapse-btn span {
     }
 }
 
-/* ==========================================================================
-   RESQ-SCAN — restrained operations-console UI refinement
-   Presentation-only overrides. Existing component IDs and JS behavior stay
-   untouched. Aim: practical LGU command dashboard, not a flashy AI template.
-   ========================================================================== */
 
 :root {
     --bg: #F3F5F7;
@@ -3271,7 +3232,7 @@ body {
     box-shadow: 0 4px 14px rgba(15, 30, 45, .12);
 }
 
-/* Keep the map itself, its controls, markers and overlays functional. */
+
 #map-canvas {
     background: #E8EDF1;
 }
@@ -3309,7 +3270,7 @@ body {
     }
 }
 
-/* Header status: plain inline assessment label, matching the compact ops header */
+
 .header-headline .badge-status-pill {
     display: inline-flex;
     align-items: center;
@@ -3332,7 +3293,6 @@ body {
 }
 
 
-/* Follow-up UI refinement: summary strip and incident review rows */
 .header-headline .badge-status-pill {
     gap: 0;
 }
@@ -3586,7 +3546,7 @@ body {
     }
 }
 
-/* Summary cards hover & visual feedback across Dashboard and Verified Reports */
+
 .metrics-grid .metric-card {
     cursor: default;
 }
@@ -3596,7 +3556,7 @@ body {
 }
 
 
-/* Color treatment for summary cards */
+
 .metrics-grid .metric-card {
     border: 1px solid transparent;
     border-top: 4px solid;
@@ -3609,7 +3569,6 @@ body {
     box-shadow: 0 8px 18px rgba(15, 23, 42, .10);
 }
 
-/* Severe — soft red */
 .metrics-grid .metric-card:nth-child(1) {
     background: #FFF1F0;
     border-color: #F2C7C3;
@@ -3626,7 +3585,7 @@ body {
     background: #FCE0DD;
 }
 
-/* Moderate — warm amber */
+
 .metrics-grid .metric-card:nth-child(2) {
     background: #FFF7E8;
     border-color: #F0D8A9;
@@ -3643,7 +3602,7 @@ body {
     background: #FBEAC7;
 }
 
-/* Minor — soft green */
+
 .metrics-grid .metric-card:nth-child(3) {
     background: #EDF8F1;
     border-color: #C5E5D0;
@@ -3660,7 +3619,7 @@ body {
     background: #D8F0E1;
 }
 
-/* Awaiting verification — cool blue */
+
 .metrics-grid .metric-card:nth-child(4) {
     background: #EEF5FF;
     border-color: #C9D9F0;
@@ -3702,7 +3661,7 @@ body {
 }
 
 
-/* ResQ-Scan requested layout cleanup */
+
 .header-headline {
     gap: 0;
 }
@@ -3711,7 +3670,7 @@ body {
     display: none;
 }
 
-/* One responsive location dropdown, using its native arrow. */
+
 .sector-dropdown-wrapper {
     width: clamp(210px, 27vw, 330px);
     min-width: 0;
@@ -3739,7 +3698,7 @@ body {
     flex: 0 0 auto;
 }
 
-/* Account dropdown */
+
 .account-menu-wrap {
     position: relative;
     flex: 0 0 auto;
@@ -3801,7 +3760,6 @@ button.profile-chip {
     background: var(--surface-2);
 }
 
-/* Map header and basemap tabs only; no adjacent zoom buttons. */
 .maphead .ctl {
     gap: 0;
 }
@@ -3814,7 +3772,7 @@ button.profile-chip {
     white-space: nowrap;
 }
 
-/* Photo placeholders are larger, while the card layout stays simple. */
+
 .inc {
     grid-template-columns: 96px minmax(0, 1fr);
     gap: 11px;
@@ -3838,7 +3796,7 @@ button.profile-chip {
     font-weight: 700;
 }
 
-/* Field Volunteer / Resident Upload are labels, not badge containers. */
+
 .inc .source-tag {
     display: inline-block;
     width: fit-content;
@@ -3858,7 +3816,7 @@ button.profile-chip {
     display: none;
 }
 
-/* Simple confirmation and native-looking reclassification dropdown. */
+
 .inc .human-oversight {
     grid-column: 1 / -1;
     display: grid;
@@ -3938,7 +3896,7 @@ button.profile-chip {
 }
 
 
-/* Refined Admin / Citizen's Acc. dropdown */
+
 .account-menu-wrap {
     position: relative;
     display: inline-flex;
@@ -4059,9 +4017,6 @@ button.profile-chip {
 }
 
 
-/* ==========================================================================
-   AI-FLAGGED QUEUE FILTER PANEL & ACTIVE STATE
-   ========================================================================== */
 .filter-panel[hidden],
 .filter-indicator-bar[hidden] {
     display: none;
@@ -4155,9 +4110,6 @@ button.profile-chip {
     }
 }
 
-/* ==========================================================================
-   MODERN ACCESSIBLE CUSTOM DROPDOWN SYSTEM (.dd) - MATCHING USER PORTAL
-   ========================================================================== */
 .dd {
     position: relative;
     display: block;
@@ -4391,7 +4343,7 @@ button.profile-chip {
     text-align: center;
 }
 
-/* Context-specific sizing for Reclassify, Filter, and Header Sector dropdowns */
+
 .reclass-wrapper .dd-btn {
     height: 32px;
     padding: 0 10px;
