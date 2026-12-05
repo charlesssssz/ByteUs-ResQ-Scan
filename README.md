@@ -1,5 +1,10 @@
 <div align="center">
 
+<!-- ResQ-Scan Logo (Replace src with your logo path or URL) -->
+<img src="./assets/resq-scan-logo.png" alt="ResQ-Scan Logo" width="220" />
+
+<br>
+
 <!-- Animated Typing Header -->
 <a href="https://git.io/typing-svg">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=32&duration=3000&pause=1000&color=E74C3C&center=true&vCenter=true&width=700&lines=%F0%9F%9A%A8+ResQ-Scan;Gemini+Vision+Disaster+Triage;Smarter+Assessment.+Faster+Response." alt="Typing SVG" />
@@ -14,11 +19,12 @@
   <img src="https://img.shields.io/badge/Event-SYNC%20AIdeathon-6C63FF?style=for-the-badge&logo=sparkles&logoColor=white" alt="AIdeathon">
 </p>
 
-<!-- Quick Navigation Bar -->
+<!-- Interactive Quick Navigation -->
 <p>
   <a href="#-about-the-project">About</a> •
+  <a href="#-problem-statement">Problem</a> •
   <a href="#-system-architecture--workflow">Architecture</a> •
-  <a href="#-interactive-feature-explorer">Features</a> •
+  <a href="#-key-features">Features</a> •
   <a href="#-system-modules">Modules</a> •
   <a href="#-tech-stack--infrastructure">Tech Stack</a> •
   <a href="#-quick-start">Quick Start</a> •
@@ -36,40 +42,41 @@
 
 ## 🌍 About the Project
 
-**ResQ-Scan** is an AI-powered disaster response decision-support platform designed to help Local Government Units (LGUs), Disaster Risk Reduction and Management Offices (DRRMOs), Municipal Social Welfare and Development Offices (MSWDOs), and emergency response teams assess post-disaster situations and prioritize relief efforts.
+**ResQ-Scan** is an AI-powered disaster response decision-support system designed to help Local Government Units (LGUs), Disaster Risk Reduction and Management Offices (DRRMOs), Municipal Social Welfare and Development Offices (MSWDOs), and emergency response teams assess post-disaster situations and prioritize relief efforts.
 
-By analyzing submitted disaster-related images with **Gemini Vision AI**, the platform classifies potential infrastructure damage, evaluates incident urgency, flags questionable submissions, and organizes affected communities according to their reported needs.
+By analyzing submitted disaster-related images with **Gemini Vision AI**, the platform helps identify potential infrastructure damage, assess urgency, detect duplicate submissions, flag questionable reports for review, and organize affected communities according to their reported needs.
 
-<details>
-<summary><b>🎯 Click to view the Core Challenges ResQ-Scan Solves</b></summary>
-<br>
+---
 
-Following typhoons, earthquakes, or floods, emergency response teams frequently struggle with:
-- 📥 **Information Overload:** Collecting, validating, and sorting unorganized reports from affected communities.
-- 🏗️ **Blind Spots in Damage Severity:** Rapidly identifying which areas suffered critical infrastructure collapse.
-- ⏱️ **Triage Bottlenecks:** Determining which barangays require immediate life-saving intervention vs. secondary relief.
-- 📦 **Resource Allocation:** Distributing limited relief goods, medical teams, and rescue equipment efficiently.
-- 🔁 **Report Redundancy:** Filtering out duplicate or overlapping distress reports submitted by multiple witnesses for the same incident.
+## 🎯 Problem Statement
 
-</details>
+Following natural disasters, response teams often face critical operational bottlenecks:
+
+| Challenge | Impact on Disaster Response | How ResQ-Scan Helps |
+| :--- | :--- | :--- |
+| **📥 Report Validation** | Difficulty collecting, sorting, and verifying incoming reports from affected communities | Centralizes submissions with structured metadata and a dedicated **Flagged Photos** review queue |
+| **🏗️ Damage Visibility** | Slow identification of areas with severe structural or infrastructure damage | Uses **Gemini Vision AI** image classification to highlight potential damage from submitted photos |
+| **⏱️ Urgency Triage** | Challenges determining which incidents and communities need immediate attention first | Generates **Urgency Scoring** to help responders prioritize severe situations |
+| **📦 Relief Prioritization** | Limited relief resources must be allocated across multiple affected areas | Aggregates needs and severity into the **Barangay Needs Index** |
+| **🔁 Duplicate Reports** | Overlapping or repeated submissions for the same event create noise | Applies **Image and Geospatial Matching** to spot potentially duplicated reports |
 
 ---
 
 ## ⚙️ System Architecture & Workflow
 
-Explore how a raw disaster report moves through ResQ-Scan's **Gemini Vision AI** and geospatial pipeline *(Diagram is interactive—pan and zoom directly on GitHub)*:
+Explore how a disaster report moves through ResQ-Scan's **Gemini Vision AI** and geospatial pipeline *(Mermaid diagram renders interactively on GitHub)*:
 
 ```mermaid
-flowchart TD
+flowchart LR
     A[📱 Field / Community Report<br/>Image + Location + Needs] --> B[☁️ Vercel Blob Storage]
     B --> C{🤖 Gemini Vision AI Pipeline}
-    C --> D[📸 Multimodal Image Classification<br/>Structural & Hazard Categorization]
-    C --> E[🔍 Duplicate & Anomaly Check<br/>Image + Geospatial Matching]
+    C --> D[📸 Image Classification<br/>Damage & Hazard Analysis]
+    C --> E[🔍 Duplicate Detection<br/>Image + Geospatial Matching]
     D --> F[🚨 Urgency Scoring Engine]
     E -->|Verified Report| F
-    E -->|Flagged / Low Confidence| G[⚠️ Flagged Photos Queue]
-    F --> H[📊 Barangay Needs Index<br/>Aggregated Priority Ranking]
-    H --> I[🖥️ Centralized LGU / DRRMO<br/>Operations Dashboard]
+    E -->|Needs Review| G[⚠️ Flagged Photos Queue]
+    F --> H[📊 Barangay Needs Index<br/>Relief Prioritization]
+    H --> I[🖥️ Centralized Operations Dashboard]
     G --> I
 
     style A fill:#1e293b,stroke:#38bdf8,stroke-width:2px,color:#fff
