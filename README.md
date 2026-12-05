@@ -1,7 +1,7 @@
 <div align="center">
 
 <!-- ResQ-Scan Logo (Replace src with your logo path or URL) -->
-<img src="./assets/resq-scan-logo.png" alt="ResQ-Scan Logo" width="220" />
+<img src="./public/ResQ-Scan_Logo.png" alt="ResQ-Scan Logo" width="220" />
 
 <br>
 
