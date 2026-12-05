@@ -3,6 +3,10 @@
 <!-- ResQ-Scan Logo (Replace src with your logo path or URL) -->
 <img src="./public/ResQ-Scan_Logo.png" alt="ResQ-Scan Logo" width="220" />
 
+<!-- Animated Typing Header -->
+<a href="https://git.io/typing-svg">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=32&duration=3000&pause=1000&color=E74C3C&center=true&vCenter=true&width=700&lines=%F0%9F%9A%A8+ResQ-Scan" alt="Typing SVG" />
+</a>
 <br>
 
 ### AI-Powered Post-Disaster Damage Assessment and Relief Prioritization System
