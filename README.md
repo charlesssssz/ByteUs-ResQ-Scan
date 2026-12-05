@@ -5,11 +5,6 @@
 
 <br>
 
-<!-- Animated Typing Header -->
-<a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=32&duration=3000&pause=1000&color=E74C3C&center=true&vCenter=true&width=700&lines=%F0%9F%9A%A8+ResQ-Scan;Gemini+Vision+Disaster+Triage;Smarter+Assessment.+Faster+Response." alt="Typing SVG" />
-</a>
-
 ### AI-Powered Post-Disaster Damage Assessment and Relief Prioritization System
 
 <p>
